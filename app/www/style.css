@@ -1,0 +1,97 @@
+:root{--bg:#1d1f23;--card:#2a2d33;--card2:#33373e;--text:#eceff3;--muted:#9aa3ad;--accent:#7fb342;--accent2:#5c8e2a;--bad:#e05a4f;--warn:#e6b450;--light:#eeeed2;--dark:#769656;--sel:#f6f669;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 16px;background:#16181b;border-bottom:1px solid #000}
+header h1{font-size:18px;margin:0;font-weight:700}
+#backBtn{background:none;border:0;color:var(--text);font-size:22px;padding:0 6px;visibility:hidden}
+main{padding:16px;max-width:640px;margin:0 auto 40px}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.card h2{margin:0 0 6px;font-size:18px}
+.card.click{cursor:pointer}
+.card.click:active{background:var(--card2)}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:700;background:var(--accent);color:#fff;margin:8px 0;cursor:pointer}
+.btn:active{background:var(--accent2)}
+.btn.sec{background:var(--card2);color:var(--text)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:14px;margin:4px}
+input[type=number]{width:100%;font-size:22px;padding:12px;border-radius:10px;border:1px solid #444;background:#111;color:var(--text);text-align:center}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--card2);color:var(--muted);margin-right:6px}
+.badge.done{background:var(--accent2);color:#fff}
+.badge.cur{background:var(--warn);color:#222}
+.stage{border-left:4px solid var(--card2)}
+.stage.current{border-left-color:var(--warn)}
+.stage.passed{border-left-color:var(--accent)}
+.bar{height:8px;background:#111;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.lesson h3{margin:18px 0 6px;font-size:16px;color:var(--warn)}
+.lesson ul,.lesson ol{padding-left:22px;margin:6px 0}
+.lesson li{margin:4px 0}
+.tip{background:#24361a;border-left:4px solid var(--accent);padding:10px 12px;border-radius:8px;margin:14px 0}
+/* board */
+.boardwrap{position:relative;width:100%;max-width:520px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;user-select:none;touch-action:manipulation}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last.l{background:#f7ec74}.sq.last.d{background:#bbcb2b}
+.sq.sel{background:var(--sel)!important}
+.sq.hint{box-shadow:inset 0 0 0 4px #3a8dde}
+.sq.wrong{background:#e8665b!important}
+.sq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.22);pointer-events:none}
+.sq .ring{position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(0,0,0,.22);pointer-events:none}
+.sq .coord{position:absolute;font-size:10px;font-weight:700;opacity:.75;pointer-events:none}
+.sq.l .coord{color:var(--dark)}.sq.d .coord{color:var(--light)}
+.coord.f{right:3px;bottom:1px}.coord.r{left:3px;top:1px}
+.pc{font-size:min(10.5vw,56px);line-height:1;pointer-events:none;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2","Noto Sans Symbols",serif}
+.pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.pc.b{color:#111;text-shadow:0 0 1px #fff8}
+.status{min-height:52px;text-align:center;font-weight:700;margin:10px 0;font-size:17px}
+.status.ok{color:var(--accent)}.status.bad{color:var(--bad)}
+.promo{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;gap:8px;z-index:3}
+.promo button{font-size:44px;width:70px;height:70px;border-radius:10px;border:0;background:var(--light)}
+.dots{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--card2)}
+.dots i.ok{background:var(--accent)}.dots i.bad{background:var(--bad)}.dots i.cur{outline:2px solid var(--warn)}
+.big{font-size:40px;font-weight:800;text-align:center;margin:10px 0}
+/* Coach Knight */
+.teacher{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.teacher .coach{width:72px;height:72px;flex:0 0 72px;transform-origin:50% 90%}
+.teacher.happy .coach{animation:hop .5s ease}
+.teacher.sad .coach{animation:shake .45s ease}
+.bubble{position:relative;flex:1;background:#fff;color:#1d1f23;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4;min-height:48px}
+.bubble:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:#fff}
+.bubble.pop{animation:pop .25s ease}
+.teacher.happy .bubble{box-shadow:0 0 0 3px var(--accent)}
+.teacher.sad .bubble{box-shadow:0 0 0 3px var(--bad)}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+@keyframes hop{40%{transform:translateY(-10px) rotate(-6deg)}}
+@keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+/* board overlays */
+.boardwrap .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sq .mark{position:absolute;inset:0;pointer-events:none}
+.mark.m-r{background:rgba(224,70,58,.55)}.mark.m-g{background:rgba(47,168,79,.55)}
+.mark.m-b{background:rgba(58,141,222,.45)}.mark.m-y{background:rgba(240,180,41,.6)}
+.lessonbar,.dock{display:flex;gap:10px;align-items:center;margin-top:6px}
+.lessonbar .btn,.dock .btn{flex:1;margin:0}
+.sq-btn{width:56px;height:52px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font-size:22px;flex:0 0 56px}
+.btn.go{background:#6abf3a;box-shadow:0 4px 0 #4a8f22;font-size:18px}
+details.card{margin-top:14px}details summary{cursor:pointer}
+/* lesson map */
+.chips{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
+.chip{width:38px;height:38px;border-radius:50%;border:2px solid #444;background:var(--card);color:var(--text);font-weight:800}
+.chip.me{border-color:var(--warn)}.chip.on{background:#5b5fd6;border-color:#8f93ff}
+.path{position:relative;margin:4px -8px 0;border-radius:16px;background:radial-gradient(circle at 50% 30%,#2c2f6b,#1d1f3a 70%);overflow:hidden}
+.tile{position:absolute;transform:translateX(-50%);width:96px;height:96px;background:none;border:0;padding:0;cursor:pointer}
+.tile .dia{position:absolute;left:14px;top:6px;width:68px;height:68px;transform:rotate(45deg);border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#7377e6,#4b4fb8);box-shadow:0 6px 0 #33368a}
+.tile .ic{transform:rotate(-45deg);font-size:38px;color:#e6e7ff;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif}
+.tile.todo .dia{background:linear-gradient(135deg,#4a4d86,#36396a);box-shadow:0 6px 0 #26284d}.tile.todo .ic{color:#8c8fc4}
+.tile.done .dia{background:linear-gradient(135deg,#78c850,#4f9a2c);box-shadow:0 6px 0 #3a7420}
+.tile.cur .dia{background:linear-gradient(135deg,#9a8cff,#6c5ce7);box-shadow:0 6px 0 #4a3db8,0 0 26px #9a8cffaa;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 #4a3db8,0 0 40px #b9aeffdd}}
+.tile .chk{position:absolute;right:4px;top:0;width:24px;height:24px;border-radius:50%;background:#fff;color:#4f9a2c;font-weight:900;line-height:24px;font-size:15px}
+.tile .flag{position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:#fff;color:#1d1f23;font-weight:800;font-size:13px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.tile .tlabel{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:130px;font-size:12px;font-weight:700;color:#dfe1ff;line-height:1.2;text-shadow:0 1px 2px #000}
+.deco{position:absolute;font-size:64px;color:#ffffff22;pointer-events:none;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif}
+.stagename{font-size:24px;font-weight:900;margin:10px 4px 4px}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px}

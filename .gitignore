@@ -1,0 +1,14 @@
+# signing key - never publish
+android/road2000.keystore
+android/keystore.properties
+*.keystore
+*.jks
+
+# large downloads and build output
+_downloads/
+build/
+
+# local tool settings
+.claude/
+__pycache__/
+*.idsig
