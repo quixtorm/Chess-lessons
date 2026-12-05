@@ -58,6 +58,25 @@ window.DEMOS = {
   {"move": "e3a7", "say": "Bxa7?! The bishop grabs it."},
   {"move": "b7b6", "say": "b6! Now the bishop has no exit: b8 is covered by the king.", "marks": ["a7:r", "b8:r"], "arrows": ["c7b8:r"]},
   {"say": "Next ...Kb7 wins it. Before you grab, <b>count the escape squares</b>!"}]},
+"opposition": {"fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1", "steps": [
+  {"say": "The kings face each other with one square between them. Black must move, so <b>White has the opposition</b>.", "marks": ["e3:g", "e5:r", "e4:y"]},
+  {"say": "The key squares of the e2 pawn are two ranks in front of it: <b>d4, e4, f4</b>.", "marks": ["d4:b", "e4:b", "f4:b"]},
+  {"move": "e5d5", "say": "Black has to step aside..."},
+  {"move": "e3f4", "say": "...and White's king walks onto the key square f4.", "marks": ["f4:g"]},
+  {"move": "d5e6 f4e4", "say": "Ke4: the king leads, the pawn follows. White wins."},
+  {"say": "Rule: <b>king in front of the pawn</b>, take the opposition, reach a key square."}]},
+"basicmates": {"fen": "4k3/8/8/8/8/8/R7/1R2K3 w - - 0 1", "steps": [
+  {"say": "Two rooks against a lone king: the <b>ladder</b> mate.", "marks": ["e8:r"]},
+  {"move": "a2a7", "say": "Ra7 cuts the king off from the 7th rank. It is stuck on the edge.", "arrows": ["a7h7:b"]},
+  {"move": "e8f8", "say": "The king walks away..."},
+  {"move": "b1b8", "say": "Rb8# &mdash; one rook checks, the other guards the escape rank.", "arrows": ["b8h8:r"]},
+  {"say": "With one rook, your <b>king</b> does the job of the second rook: face the enemy king, then check on the edge."}], "mate": true},
+"philidor": {"fen": "4k3/R7/7r/3KP3/8/8/8/8 w - - 0 1", "steps": [
+  {"say": "Black's king is in front of the pawn and the rook guards the 6th rank: White's king cannot come forward.", "arrows": ["h6a6:b"], "marks": ["e8:g"]},
+  {"move": "e5e6", "say": "White pushes the pawn to make a shelter on e6/d6..."},
+  {"move": "h6h1", "say": "...now the rook goes to the BACK rank! Checks from behind will come.", "arrows": ["h1h8:b"]},
+  {"move": "d5d6 h1d1", "say": "Kd6 Rd1+: the white king has no shelter from the checks. <b>Draw.</b>", "arrows": ["d1d6:r"]},
+  {"say": "Philidor: rook on your 3rd rank until the pawn arrives, then check from behind."}]},
 "pawnend": {"fen": "8/8/8/1P3k2/8/8/8/7K w - - 0 1", "steps": [
   {"say": "<b>Rule of the square</b>: draw a box from the pawn to its queening rank.", "marks": ["b5:b","c5:b","d5:b","e5:b","b6:b","c6:b","d6:b","e6:b","b7:b","c7:b","d7:b","e7:b","b8:b","c8:b","d8:b","e8:b"]},
   {"say": "Black's king on f5 is OUTSIDE the box. The pawn runs alone!", "marks": ["f5:r"]},

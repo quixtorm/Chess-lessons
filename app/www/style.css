@@ -95,3 +95,42 @@ details.card{margin-top:14px}details summary{cursor:pointer}
 .deco{position:absolute;font-size:64px;color:#ffffff22;pointer-events:none;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif}
 .stagename{font-size:24px;font-weight:900;margin:10px 4px 4px}
 .dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px}
+/* header + bottom tabs */
+header h1{flex:1}
+#profBtn{background:none;border:0;color:var(--muted);font-size:22px;padding:0 4px}
+main{padding-bottom:84px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#16181b;border-top:1px solid #000;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;min-width:0;background:none;border:0;color:var(--muted);padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+#tabs .ti{font-size:23px;line-height:26px;height:26px;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif}
+#tabs .tl{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tabs button.on{color:#fff}#tabs button.on .ti{color:#9a8cff}
+.dock{bottom:58px}
+/* rated header */
+.rhead{display:flex;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 16px;margin:0 0 10px;text-align:center}
+.rhead b{font-size:20px}.rnum{font-size:26px!important;color:var(--warn)}
+.rnum.up{animation:up .7s ease}@keyframes up{30%{transform:scale(1.35);color:var(--accent)}}
+/* openings */
+.sec-h{margin:18px 4px 8px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.side{font-size:12px;font-weight:800;padding:2px 10px;border-radius:20px}
+.side.w{background:#eee;color:#222}.side.b{background:#111;color:#eee;border:1px solid #555}
+.stars i{color:#555;font-style:normal;font-size:18px}.stars i.on{color:var(--warn)}
+.big .stars i{font-size:44px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.card.line .btn.small{margin:8px 8px 0 0}
+.moves{background:var(--card);border-radius:10px;padding:8px 10px;margin:8px 0;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.9;min-height:40px}
+.moves span{padding:1px 4px;border-radius:5px;cursor:pointer}.moves span.cur{background:#5b5fd6;color:#fff}
+/* mind's eye */
+.mlv{padding:12px 16px}.mlv.locked{opacity:.45}
+.mprog{height:8px;background:#111;border-radius:6px;overflow:hidden;margin:0 0 6px}.mprog i{display:block;height:100%;background:#9a8cff;width:0}
+.mprog.small{height:6px;margin:10px auto;max-width:520px}.mprog.small i{background:var(--warn)}
+.mbig{text-align:center;font-size:40px;font-weight:900;margin:8px 0 12px;line-height:1.25}
+.mbig:empty{display:none}
+.mbig .mono{font-size:17px;font-weight:600;display:block;line-height:1.7}
+.mbig .q2{font-size:20px;margin-top:8px}
+.mbig .plist{font-size:16px;font-weight:500;text-align:left;background:var(--card);border-radius:10px;padding:10px 14px;line-height:1.7;font-family:ui-monospace,Consolas,monospace}
+.pci{font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif}
+.pci.w{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000}.pci.b{color:#111;text-shadow:0 0 1px #fff,0 0 2px #fff}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.choices.c3{grid-template-columns:1fr 1fr 1fr}
+.choices .btn{margin:0;font-size:18px}
+.choices .btn.right{background:var(--accent);color:#fff}.choices .btn.wrong{background:var(--bad);color:#fff}
+.moves span.fut{opacity:.4}

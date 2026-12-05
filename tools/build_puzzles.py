@@ -39,7 +39,7 @@ with open(src, "rb") as fh:
             if not loose:
                 continue
             for lid, lt, (lo, hi) in lessons:
-                if not themes.intersection(lt):
+                if not any(set(t.split("+")) <= themes for t in lt):
                     continue
                 if strict and lo <= rating <= hi:
                     cands[lid].append((pid, fen, moves, rating))

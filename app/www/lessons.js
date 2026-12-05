@@ -51,7 +51,19 @@ window.STAGES = [
 <h3>Attacking ideas</h3><ul><li>Look for undefended back-rank squares. Count defenders of the back rank: often just one rook.</li>
 <li><b>Deflect</b> or <b>sacrifice</b> to remove that defender: Rxe8+! Rxe8, Qxe8#.</li></ul>
 <h3>Defending</h3><ul><li>Make "luft" (an escape square) at a quiet moment: h3/h6 or g3/g6.</li>
-<li>Keep one rook on the back rank until the danger is gone.</li></ul>` }
+<li>Keep one rook on the back rank until the danger is gone.</li></ul>` },
+  { id: "opposition", title: "Opposition & Key Squares", cat: "Endgames", themes: ["pawnEndgame"],
+    html: `<p>In king-and-pawn endings, the kings fight for squares. Two ideas decide almost every position.</p>
+<h3>Opposition</h3><p>When the kings stand on the same file with <b>one square between them</b>, the side that does <i>not</i> have to move "has the opposition". The other king must step aside and let the enemy king through.</p>
+<h3>Key squares</h3><p>For a pawn on its 2nd-4th rank, the key squares are the three squares <b>two ranks in front of it</b> (pawn e2 &rarr; d4, e4, f4). If your king reaches a key square, the pawn queens &mdash; no matter who is to move.</p>
+<h3>Recipe</h3><ol><li>King <b>in front</b> of the pawn, not behind it.</li><li>Take the opposition to push the enemy king aside.</li><li>Walk to a key square, then push the pawn.</li></ol>
+<div class="tip">Defending? Stay in front of the pawn and keep the opposition yourself. A rook pawn (a/h) is a draw if your king reaches the corner.</div>` },
+  { id: "basicmates", title: "Basic Checkmates", cat: "Endgames", themes: ["endgame+mateIn1", "endgame+mateIn2"],
+    html: `<p>You must be able to mate with a queen or a rook against a lone king &mdash; quickly and without stalemate.</p>
+<h3>Two rooks (or queen + rook): the ladder</h3><p>One rook cuts off a rank, the other gives check on the next rank. They "climb" the board until the king is on the edge.</p>
+<h3>King + queen</h3><ol><li>Put the queen a knight's jump away from the king to shrink its box.</li><li>Push the king to the edge.</li><li>Bring <b>your king</b> close, then mate on the edge.</li></ol>
+<h3>King + rook</h3><p>Cut the king off with the rook, bring your king to face it (opposition), then check along the edge. Always make a waiting rook move when you need the opposition.</p>
+<div class="tip">Stalemate check: before every quiet move, ask "Does the enemy king still have a legal move?"</div>` }
   ]
 },
 {
@@ -210,7 +222,11 @@ window.STAGES = [
 <div class="tip">In these problems the sacrifice always works &mdash; find the follow-up that proves it.</div>` },
   { id: "long", title: "Longer Combinations", cat: "Tactics", themes: ["long"],
     html: `<p>Three-move combinations combine the motifs you learned: <i>deflection then fork</i>, <i>check then skewer</i>, <i>sacrifice then discovered attack</i>.</p>
-<h3>Woodpecker approach</h3><p>Solve, note the motif, and redo your missed problems later from the <b>Review</b> screen. Patterns become automatic through repetition, not through reading.</p>` }
+<h3>Woodpecker approach</h3><p>Solve, note the motif, and redo your missed problems later from the <b>Review</b> screen. Patterns become automatic through repetition, not through reading.</p>` },
+  { id: "philidor", title: "Rook Endgame Defence (Philidor)", cat: "Endgames", themes: ["rookEndgame"],
+    html: `<p>Half of all endgames are rook endgames, and most of them are drawn with correct defence. The <b>Philidor position</b> is the defender's best friend.</p>
+<h3>The Philidor method</h3><ol><li>Your king stands <b>in front of the pawn</b>.</li><li>Your rook guards your <b>3rd rank</b> (the 6th from White's side), so the enemy king cannot come forward.</li><li>As soon as the pawn steps onto that rank, the rook goes to the <b>back</b> and checks from behind: the enemy king has no shelter.</li></ol>
+<h3>Rook endgame rules</h3><ul><li>Rooks belong <b>behind passed pawns</b> &mdash; yours and the opponent's.</li><li>An active rook is worth a pawn. Never defend passively if you can attack.</li><li>Cut off the enemy king (Lucena idea) when you are winning.</li></ul>` }
   ]
 },
 {

@@ -12,3 +12,8 @@ build/
 .claude/
 __pycache__/
 *.idsig
+
+# Windows build output
+windows/bin/
+windows/obj/
+KnightSchool.exe

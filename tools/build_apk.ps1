@@ -1,4 +1,4 @@
-# Builds Road2000.apk without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# Builds KnightSchool.apk without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 $sdk = "D:\Android\Sdk"
@@ -31,6 +31,6 @@ if (-not (Test-Path $ks)) {
   Invoke-Step "keytool" @("-genkeypair", "-keystore", $ks, "-alias", "road2000", "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000", "-storepass", $pw, "-keypass", $pw, "-dname", "CN=Road to 2000")
 }
 $pw = ((Get-Content $kp) -replace "^password=", "")
-Invoke-Step "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "road2000", "--ks-pass", "pass:$pw", "--out", "$root\Road2000.apk", "$out\aligned.apk")
-Invoke-Step "$bt\apksigner.bat" @("verify", "$root\Road2000.apk")
-"Built: $root\Road2000.apk  ($([math]::Round((Get-Item "$root\Road2000.apk").Length/1KB)) KB)"
+Invoke-Step "$bt\apksigner.bat" @("sign", "--ks", $ks, "--ks-key-alias", "road2000", "--ks-pass", "pass:$pw", "--out", "$root\KnightSchool.apk", "$out\aligned.apk")
+Invoke-Step "$bt\apksigner.bat" @("verify", "$root\KnightSchool.apk")
+"Built: $root\KnightSchool.apk  ($([math]::Round((Get-Item "$root\KnightSchool.apk").Length/1KB)) KB)"
