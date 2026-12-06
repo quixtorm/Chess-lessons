@@ -341,6 +341,38 @@ document.addEventListener("mouseup", e => {
   drawUser();
 });
 
+
+/* ---------- drag & drop pieces (mouse and finger) ----------
+   Screens that accept moves set DRAG = {st, redraw, onMove, ok}; tap-to-move keeps working too. */
+let DRAG = null, DG = null;
+document.addEventListener("pointerdown", e => {
+  if (!DRAG || e.button !== 0 || !DRAG.ok()) return;
+  const sq = e.target.closest("#board .sq"); if (!sq) return;
+  const i = +sq.dataset.i, p = DRAG.st.pos.b[i];
+  if (!p || (isW(p) ? "w" : "b") !== DRAG.st.color) return;
+  DG = { from: i, x: e.clientX, y: e.clientY, on: false, p, size: sq.getBoundingClientRect().width };
+});
+document.addEventListener("pointermove", e => {
+  if (!DG) return;
+  if (!DG.on) {
+    if (Math.hypot(e.clientX - DG.x, e.clientY - DG.y) < 6) return;
+    DG.on = true; DRAG.st.sel = DG.from; DRAG.redraw();
+    const g = DG.el = document.createElement("div");
+    g.className = "ghost " + (isW(DG.p) ? "w" : "b"); g.style.fontSize = (DG.size * .9) + "px"; g.textContent = GLYPH[DG.p.toLowerCase()] + "︎";
+    document.body.appendChild(g);
+    const f = document.querySelector(`#board .sq[data-i="${DG.from}"]`); if (f) f.classList.add("dragfrom");
+  }
+  DG.el.style.left = e.clientX + "px"; DG.el.style.top = e.clientY + "px";
+});
+document.addEventListener("pointerup", e => {
+  const d = DG; DG = null; if (!d || !d.on) return;
+  d.el.remove();
+  const to = sqAt(e);
+  if (to == null || to === d.from || !DRAG) { if (DRAG) { DRAG.st.sel = d.from; DRAG.redraw(); } return; }
+  DRAG.st.sel = d.from; boardTap(to, DRAG.st, DRAG.redraw, DRAG.onMove);
+});
+document.addEventListener("pointercancel", () => { if (DG && DG.el) DG.el.remove(); DG = null; });
+
 /* ---------- puzzle sessions: lesson problems, review deck, rated puzzles ---------- */
 let P = null;
 const PRAISE = ["Great move!", "Excellent!", "That's it!", "Brilliant!", "Well spotted!"];
@@ -402,6 +434,7 @@ function renderPuzzle() {
   `<div style="text-align:center" id="ctrl"><button class="btn small sec" id="hintB">Hint</button><button class="btn small sec" id="solB">Show solution</button></div>`;
   document.getElementById("hintB").onclick = hint; document.getElementById("solB").onclick = showSolution;
   renderBoard();
+  const pz = P; DRAG = { st: pz, redraw: renderBoard, onMove: tryMove, ok: () => P === pz && !pz.busy && !pz.finished };
   document.getElementById("board").onclick = e => {
     const sq = e.target.closest(".sq"); if (!sq || P.busy || P.finished) return;
     boardTap(+sq.dataset.i, P, renderBoard, tryMove);
@@ -482,7 +515,7 @@ function results() {
 
 /* ---------- router ---------- */
 function route() {
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); DRAG = null;
   const h = location.hash.replace(/\?.*$/, "") || "#/";
   const [, a, b, c] = h.split("/");
   if (!S.rating && a !== "rating") return ratingScreen(true);

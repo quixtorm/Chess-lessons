@@ -80,6 +80,7 @@ function quizScreen(id, li) {
   Q.total = Q.queue.length;
   $view.innerHTML = teacher("") + `<div class="row muted" id="qinfo"></div>` + BOARD_HTML + `<div id="ml"></div>
   <div style="text-align:center" id="ctrl"></div>`;
+  const qz = Q; DRAG = { st: qz, redraw: quizDraw, onMove: quizMove, ok: () => Q === qz && !qz.busy && !qz.over };
   document.getElementById("board").onclick = e => {
     const sq = e.target.closest(".sq"); if (!sq || Q.busy || Q.over) return;
     boardTap(+sq.dataset.i, Q, quizDraw, quizMove);

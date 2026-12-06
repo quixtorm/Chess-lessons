@@ -134,3 +134,25 @@ main{padding-bottom:84px}
 .choices .btn{margin:0;font-size:18px}
 .choices .btn.right{background:var(--accent);color:#fff}.choices .btn.wrong{background:var(--bad);color:#fff}
 .moves span.fut{opacity:.4}
+/* pieces scale with the board (container units; old value above is the fallback) */
+.boardwrap{container-type:inline-size}
+.pc{font-size:10.6cqw}
+.sq .coord{font-size:max(10px,1.6cqw)}
+/* drag & drop */
+.board{touch-action:none}
+.sq.dragfrom .pc{opacity:.25}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);line-height:1;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2","Noto Sans Symbols",serif}
+.ghost.w{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.ghost.b{color:#111;text-shadow:0 0 1px #fff8}
+/* wide screens (PC): big board on the left, coach + controls on the right */
+@media (min-width:900px){
+  main{max-width:640px}
+  main:has(.boardwrap){max-width:1400px;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);
+    grid-template-rows:repeat(14,min-content) 1fr;column-gap:32px;align-items:start;padding-top:20px}
+  main:has(.boardwrap)>*{grid-column:2;min-width:0}
+  main:has(.boardwrap)>:is(.boardwrap,:has(.boardwrap)){grid-column:1;grid-row:1/-1;justify-self:center;width:min(100%,calc(100vh - 175px));max-width:none}
+  main:has(.boardwrap)>:has(.boardwrap) .boardwrap{max-width:none;width:100%}
+  main:has(.boardwrap) .dots{justify-content:flex-start;flex-wrap:wrap}
+  main:has(.boardwrap) #ctrl{text-align:left!important}
+  .teacher .coach{width:84px;height:84px;flex-basis:84px}
+}
