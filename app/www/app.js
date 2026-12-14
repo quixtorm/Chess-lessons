@@ -5,7 +5,7 @@ function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } ca
 let S = Object.assign({
   rating: null, done: {}, missed: [], cursor: {}, solved: 0, attempts: 0, viewStage: null, tab: "puzzles",
   prating: null, rseen: [], rstreak: 0, rbest: 0, rsolved: 0, rtries: 0, rhist: [],
-  op: {}, mind: {}, mstats: { n: 0, ok: 0 }, mdays: []
+  op: {}, mind: {}, mstats: { n: 0, ok: 0 }, mdays: [], speed: {}
 }, load());
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -13,7 +13,9 @@ const LESSONS = {}; const LESSON_STAGE = {};
 STAGES.forEach(st => st.lessons.forEach(l => { LESSONS[l.id] = l; LESSON_STAGE[l.id] = st; }));
 const CALC = window.CALC || [];
 CALC.forEach(lv => lv.lessons.forEach(l => { l.cat = "Calculation"; l.level = lv; LESSONS[l.id] = l; }));
-const PZ = Object.assign({}, window.PUZZLES || {}, window.CALCPZ || {});
+const ATTACK = window.ATTACK || [];
+ATTACK.forEach(lv => lv.lessons.forEach(l => { l.cat = "Attack"; l.level = lv; LESSONS[l.id] = l; }));
+const PZ = Object.assign({}, window.PUZZLES || {}, window.CALCPZ || {}, window.ATTACKPZ || {});
 const PZ_BY_ID = {};
 Object.keys(PZ).forEach(k => PZ[k].forEach(p => PZ_BY_ID[p[0]] = p));
 const RATED = window.RATED || [];
@@ -39,7 +41,7 @@ const EYE = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
 const TABS = [ // in the order of the training path
   { id: "puzzles", label: "Puzzles", ic: "♞" }, { id: "openings", label: "Openings", ic: "♙" },
   { id: "counter", label: "Counter", ic: "♜" }, { id: "middle", label: "Middle", ic: "♛" },
-  { id: "mind", label: "Mind's Eye", ic: EYE }, { id: "calc", label: "Calc", ic: "♝" },
+  { id: "mind", label: "Mind's Eye", ic: EYE }, { id: "attack", label: "Attack", ic: "⚔" }, { id: "calc", label: "Calc", ic: "♝" },
   { id: "endgame", label: "Endgame", ic: "♚" }];
 const $tabs = document.getElementById("tabs");
 $tabs.innerHTML = TABS.map(t => `<button data-t="${t.id}" onclick="go('#/${t.id}')"><span class="ti">${t.ic.length < 3 ? t.ic + "︎" : t.ic}</span><span class="tl">${t.label}</span><span class="tlock">&#128274;</span></button>`).join("");
@@ -64,8 +66,9 @@ const BOARD_HTML = `<div class="boardwrap"><div class="board" id="board"></div><
 
 /* ---------- rating & menu ---------- */
 function stageFor(r) { const i = STAGES.findIndex(s => r < s.max); return i === -1 ? STAGES.length - 1 : i; }
-function tabOf(l) { return l.cat === "Endgames" ? "endgame" : l.cat === "Openings" ? "openings" : l.cat === "Calculation" ? "calc" : "middle"; }
-function tabLessons(tab) { return tab === "calc" ? CALC.flatMap(lv => lv.lessons) : STAGES.flatMap(st => st.lessons.filter(l => tabOf(l) === tab)); }
+function tabOf(l) { return l.cat === "Endgames" ? "endgame" : l.cat === "Openings" ? "openings" : l.cat === "Calculation" ? "calc" : l.cat === "Attack" ? "attack" : "middle"; }
+const LEVELED = { calc: CALC, attack: ATTACK }; // tabs made of levels instead of rating stages
+function tabLessons(tab) { return LEVELED[tab] ? LEVELED[tab].flatMap(lv => lv.lessons) : STAGES.flatMap(st => st.lessons.filter(l => tabOf(l) === tab)); }
 function stageProgress(st) { const ls = st.lessons.filter(l => tabOf(l) === "middle"); return [ls.filter(l => S.done[l.id] >= 7).length, ls.length]; }
 function nextInTab(tab) {
   const r = roadState();
@@ -80,7 +83,14 @@ function menu() {
   <button class="btn go" onclick="go('#/path')">My Path (what to train next)</button>
   <button class="btn" onclick="go('#/rating')">My Roadmap (update rating)</button>
   <button class="btn sec" onclick="go('#/review')">Woodpecker Review (${S.missed.length} missed)</button>
-  <button class="btn sec" onclick="go('#/books')">Library &amp; Training Plan</button>`;
+  <button class="btn sec" onclick="go('#/books')">Library &amp; Training Plan</button>
+  <button class="btn sec danger" id="resetB" onclick="resetAll(this)">Reset all progress</button>`;
+}
+/* two taps (no browser dialog: Android WebView does not show confirm()) */
+function resetAll(btn) {
+  if (!btn.dataset.armed) { btn.dataset.armed = 1; btn.textContent = "Tap again to erase EVERYTHING (lessons, openings, records, ratings)"; return; }
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.hash = "#/"; location.reload();
 }
 
 function ratingScreen(first) {
@@ -116,7 +126,7 @@ function roadmap() {
 }
 
 /* ---------- lesson maps (Middlegame, Endgame) ---------- */
-const CAT_ICON = { Tactics: "n", Attacking: "q", Endgames: "k", Openings: "p", Strategy: "r", "Master Games": "b" };
+const CAT_ICON = { Tactics: "n", Attacking: "q", Endgames: "k", Openings: "p", Strategy: "r", "Master Games": "b", Attack: "q", Calculation: "b" };
 function pathHtml(lessons) {
   const X = [50, 76, 50, 24]; // zigzag columns (%)
   const r = roadState();
@@ -134,7 +144,7 @@ function pathHtml(lessons) {
   return `<div class="path" style="height:${lessons.length * 112 + 90}px">${tiles}</div>`;
 }
 function lessonMap(tab) {
-  const TT = { endgame: "Endgame", middle: "Middlegame", calc: "Calculation" };
+  const TT = { endgame: "Endgame", middle: "Middlegame", calc: "Calculation", attack: "Attack" };
   if (!tabOpen(tab)) return lockedTab(tab, TT[tab]);
   if (tab === "endgame") {
     setTitle("Endgame", false, "endgame");
@@ -144,16 +154,18 @@ function lessonMap(tab) {
       `<div class="dock"><button class="btn go" onclick="go('#/lesson/${(nx || ls[0]).id}')">${nx ? "Next lesson" : "Review lessons"}</button></div>`;
     return;
   }
-  if (tab === "calc") {
-    setTitle("Calculation", false, "calc");
-    const nx = nextInTab("calc");
-    $view.innerHTML = teacher(`<b>How masters calculate.</b> One routine, trained step by step: <b>scan</b> checks, captures and threats &rarr; pick <b>candidates</b> &rarr; calculate each line once with the opponent's <b>best reply</b> &rarr; stop at a <b>quiet position</b> and count. Then we do it without moving the pieces.`) +
-      CALC.map((lv, i) => {
-        const d = lv.lessons.filter(l => S.done[l.id] >= 7).length, si = ROAD_DEF.findIndex(s => s.calc === i);
+  if (LEVELED[tab]) {
+    setTitle(TT[tab], false, tab);
+    const nx = nextInTab(tab);
+    const intro = tab === "calc" ? `<b>How masters calculate.</b> One routine, trained step by step: <b>scan</b> checks, captures and threats &rarr; pick <b>candidates</b> &rarr; calculate each line once with the opponent's <b>best reply</b> &rarr; stop at a <b>quiet position</b> and count. Then we do it without moving the pieces.`
+      : `<b>Attack!</b> Your style: go for the king and sacrifice. First the classic sacrifices from Vukovic's <i>Art of Attack</i> (h-file, f7, queen into mate, knight jumps), then the <b>brilliant</b> ones: Greek gift, g7, exchange sacrifices, king hunts and quiet sacrifices.`;
+    $view.innerHTML = teacher(intro) +
+      LEVELED[tab].map((lv, i) => {
+        const d = lv.lessons.filter(l => S.done[l.id] >= 7).length, si = ROAD_DEF.findIndex(s => s[tab] === i);
         const open = roadState().step[si] !== "locked";
         return `<h3 class="sec-h">${i + 1}. ${esc(lv.name)} ${open ? "" : LOCK}</h3><div class="muted" style="margin:0 4px">${esc(lv.goal)} &middot; ${d}/${lv.lessons.length} passed</div>` + pathHtml(lv.lessons);
       }).join("") +
-      `<div class="dock"><button class="btn go" onclick="go('#/lesson/${(nx || tabLessons("calc")[0]).id}')">${nx ? "Next lesson" : "Review lessons"}</button></div>`;
+      `<div class="dock"><button class="btn go" onclick="go('#/lesson/${(nx || tabLessons(tab)[0]).id}')">${nx ? "Next lesson" : "Review lessons"}</button></div>`;
     return;
   }
   setTitle("Middlegame", false, "middle");
@@ -438,9 +450,10 @@ function startPuzzle() {
   P.blind = kind === "blind";
   if (kind === "scan" || kind === "line") return calcQuestion();
   renderPuzzle();
-  say("Watch your opponent's move...");
+  const fast = P.mode === "speed";
+  say(fast ? `Puzzle ${P.idx + 1} &middot; rating ${rating}` : "Watch your opponent's move...");
   setTimeout(() => {
-    if (!P || P.id !== id) return;
+    if (!P || P.id !== id || P.over) return;
     playAuto(); P.busy = false;
     const side = P.color === "w" ? "White" : "Black";
     if (P.blind) {
@@ -458,9 +471,10 @@ function startPuzzle() {
       document.querySelectorAll("[data-ci]").forEach(b => b.onclick = () => pickCandidate(+b.dataset.ci));
       return;
     }
+    if (fast) { say(`${side} to move. <b>Go!</b>`); return; }
     const extraTxt = P.mode === "rated" ? ` Worth <b>+${ratedGain(P.rating)}</b> if every move is right.` : P.mode === "lesson" ? ` Theme: <b>${esc(LESSONS[P.lessonId].title)}</b>.` : "";
     say(`${side} to move. Find the best move!${extraTxt}`);
-  }, 700);
+  }, fast ? 300 : 700);
 }
 /* Elimination: pick the right candidate first, then play the combination */
 function pickCandidate(i) {
@@ -530,12 +544,12 @@ function calcAnswer(ok, btn, answer) {
 }
 function playAuto() { const m = P.moves[P.ply]; P.pos = applyUci(P.pos, m); P.last = [sqIdx(m.slice(0, 2)), sqIdx(m.slice(2, 4))]; P.ply++; if (P.kind === "scan" || P.kind === "line") drawBoard(P.pos, { flip: P.color === "b", last: P.last }); else renderBoard(); }
 function renderPuzzle() {
-  const head = P.mode === "rated"
-    ? `<div class="rhead"><div><div class="muted">Puzzle rating</div><b class="rnum" id="rnum">${S.prating}</b></div>
+  const head = P.mode === "speed" ? speedHead() : P.mode === "rated"
+    ? puzzleModes("rated") + `<div class="rhead"><div><div class="muted">Puzzle rating</div><b class="rnum" id="rnum">${S.prating}</b></div>
        <div><div class="muted">Streak</div><b>${S.rstreak}</b></div><div><div class="muted">Solved</div><b>${S.rsolved}/${S.rtries}</b></div></div>`
     : `<div class="row muted"><span>Problem ${P.idx + 1}/${P.set.length}</span><span>Puzzle rating ${P.rating}</span></div>`;
   $view.innerHTML = teacher("") + head + BOARD_HTML +
-  (P.mode === "rated" ? "" : `<div class="dots">${P.set.map((_, i) => `<i class="${P.results[i] === true ? "ok" : P.results[i] === false ? "bad" : ""} ${i === P.idx ? "cur" : ""}"></i>`).join("")}</div>`) +
+  (P.mode === "rated" || P.mode === "speed" ? "" : `<div class="dots">${P.set.map((_, i) => `<i class="${P.results[i] === true ? "ok" : P.results[i] === false ? "bad" : ""} ${i === P.idx ? "cur" : ""}"></i>`).join("")}</div>`) +
   `<div class="bline" id="bline"></div><div style="text-align:center" id="ctrl"></div>`;
   puzzleCtrl();
   renderBoard();
@@ -546,6 +560,7 @@ function renderPuzzle() {
   };
 }
 function puzzleCtrl() {
+  if (P.mode === "speed") { document.getElementById("ctrl").innerHTML = `<button class="btn small sec" id="endB">End run</button>`; document.getElementById("endB").onclick = () => speedEnd("quit"); return; }
   document.getElementById("ctrl").innerHTML = `<button class="btn small sec" id="hintB">Hint</button><button class="btn small sec" id="solB">Show solution</button>`;
   document.getElementById("hintB").onclick = hint; document.getElementById("solB").onclick = showSolution;
 }
@@ -556,6 +571,7 @@ function renderBoard(extra) {
 }
 function tryMove(uci) {
   const exp = P.moves[P.ply];
+  if (exp == null || P.finished) return;
   if (uci === exp) {
     P.pos = applyUci(P.pos, uci); P.last = [sqIdx(uci.slice(0, 2)), sqIdx(uci.slice(2, 4))]; P.ply++; renderBoard();
     if (P.ply >= P.moves.length) return finish(!P.failed);
@@ -567,8 +583,9 @@ function tryMove(uci) {
       return;
     }
     say("Good! Keep going &mdash; there's more.", "happy"); P.busy = true;
-    setTimeout(() => { playAuto(); P.busy = false; if (P.ply >= P.moves.length) finish(!P.failed); else say("Correct! Now find the next move.", "happy"); }, 600);
+    setTimeout(() => { if (P.over) return; playAuto(); P.busy = false; if (P.ply >= P.moves.length) finish(!P.failed); else say("Correct! Now find the next move.", "happy"); }, P.mode === "speed" ? 250 : 600);
   } else {
+    if (P.mode === "speed") { P.failed = true; P.busy = true; renderBoard({ wrong: sqIdx(uci.slice(2, 4)), arrows: [exp.slice(0, 4) + ":g"] }); say("Wrong &mdash; the green arrow was right. <b>One life lost.</b>", "sad"); return speedNext(false); }
     P.failed = true;
     say(P.mode === "rated" ? "Not that one &mdash; this puzzle now gives <b>0 points</b>. Find the right move to finish it." : "Hmm, not that one. Look for checks, captures and threats &mdash; try again!", "sad");
     renderBoard({ wrong: sqIdx(uci.slice(2, 4)) });
@@ -589,6 +606,7 @@ function showSolution() {
   step();
 }
 function finish(ok) {
+  if (P.mode === "speed") return speedNext(ok);
   P.finished = true; P.results[P.idx] = ok;
   if (P.blind) { renderBoard(); blindLine(); }
   const perfect = ok && !P.hinted;
@@ -643,7 +661,7 @@ function route() {
   const [, a, b, c] = h.split("/");
   if (!S.rating && a !== "rating") return ratingScreen(true);
   const R = {
-    puzzles: ratedScreen, openings: () => repList("open"), counter: () => repList("counter"),
+    puzzles: ratedScreen, speed: speedHome, srun: () => speedRun(+b), attack: () => lessonMap("attack"), openings: () => repList("open"), counter: () => repList("counter"),
     middle: () => lessonMap("middle"), endgame: () => lessonMap("endgame"), calc: () => lessonMap("calc"), mind: mindHome,
     rating: () => ratingScreen(false), roadmap, menu, books, path: pathScreen,
     lesson: () => lessonScreen(b), practice: () => practice(b, false), review: () => practice(null, true),

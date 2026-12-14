@@ -10,12 +10,18 @@ Modes:
   blind  - solve without the pieces moving on the board
   normal - an ordinary puzzle
 
-Usage: python -I tools/build_calc.py <puzzles.csv.zst> app/www/calc.js app/www/calcpz.js app/www/puzzles.js app/www/rated.js app/www/blind.js
-"""
-import io, json, random, re, sys
-import chess, zstandard
+Lessons may also set  pattern: "greek"  (the kind of sacrifice, see attack_patterns.py) and  n: 300
+(problems to keep; default 60). The same builder makes the Attack (attack.js) and Speed (speed.js) problem sets.
 
-src, calc_js, out, *used_files = sys.argv[1:]
+Usage: python -I tools/build_calc.py <puzzles.csv.zst> <lessons.js> <out.js> <VARNAME> <already-used .js files...>
+  python -I tools/build_calc.py _downloads/puzzles_part.zst app/www/calc.js app/www/calcpz.js CALCPZ app/www/puzzles.js app/www/rated.js app/www/blind.js
+"""
+import io, json, os, random, re, sys
+import chess, zstandard
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from attack_patterns import patterns
+
+src, calc_js, out, var, *used_files = sys.argv[1:]
 PER_LESSON = 60
 VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 
@@ -26,9 +32,11 @@ print(len(used), "puzzle ids already used elsewhere")
 
 text = open(calc_js, encoding="utf-8").read()
 lessons = []
-for m in re.finditer(r'\{ id: "(\w+)", title: "[^"]*", mode: "(\w+)", themes: (\[[^\]]*\]), band: (\[\d+, \d+\]), plies: (\[\d+, \d+\])', text):
-    lessons.append((m.group(1), m.group(2), json.loads(m.group(3)), json.loads(m.group(4)), json.loads(m.group(5))))
-print(len(lessons), "calculation lessons")
+for m in re.finditer(r'\{ id: "(\w+)", title: "[^"]*", mode: "(\w+)", themes: (\[[^\]]*\]), band: (\[\d+, \d+\]), plies: (\[\d+, \d+\])(?:, pattern: "(\w+)")?(?:, n: (\d+))?', text):
+    lessons.append((m.group(1), m.group(2), json.loads(m.group(3)), json.loads(m.group(4)), json.loads(m.group(5)), m.group(6), int(m.group(7) or PER_LESSON)))
+print(len(lessons), "lessons")
+# rare patterns are tried first, so a puzzle goes to the most specific lesson
+lessons.sort(key=lambda l: (l[5] is None or l[5] == "nosac"))
 
 
 def material(b, color):
@@ -89,11 +97,14 @@ def extra_for(mode, fen, moves):
         if len(dec) < 2:
             return None
         return {"dec": random.sample(dec, 2), "san": sans}
+    if mode == "speed":
+        return None
     return {"san": sans}
 
 
 random.seed(77)
 cands = {lid: [] for lid, *_ in lessons}
+backup = {lid: [] for lid, *_ in lessons}  # looser quality, used only when a lesson is short
 n = 0
 with open(src, "rb") as fh:
     tr = io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(fh, read_across_frames=True), encoding="utf-8", errors="replace")
@@ -108,18 +119,26 @@ with open(src, "rb") as fh:
             except ValueError:
                 continue
             n += 1
-            if pid in used or rd > 90 or pop < 75 or plays < 200:
+            if pid in used or rd > 110 or pop < 50 or plays < 80:
                 continue
+            strict = rd <= 90 and pop >= 75 and plays >= 200
             themes = set(p[7].split())
-            for lid, mode, lt, (lo, hi), (pmin, pmax) in lessons:
-                if len(cands[lid]) >= PER_LESSON * 6 or not (lo <= rating <= hi) or not (pmin <= len(moves) <= pmax):
+            pats = None
+            for lid, mode, lt, (lo, hi), (pmin, pmax), pat, per in lessons:
+                bucket = cands[lid] if strict else backup[lid]
+                if len(bucket) >= per * 6 or not (lo <= rating <= hi) or not (pmin <= len(moves) <= pmax):
                     continue
                 if lt and not any(set(t.split("+")) <= themes for t in lt):
                     continue
+                if pat:
+                    if pats is None:
+                        b0 = chess.Board(fen); b0.push_uci(moves[0]); pats = patterns(b0, moves, themes)
+                    if pat not in pats:
+                        continue
                 ex = extra_for(mode, fen, moves)
-                if ex is None:
+                if ex is None and mode != "speed":
                     continue
-                cands[lid].append([pid, fen, " ".join(moves), rating, ex])
+                bucket.append([pid, fen, " ".join(moves), rating] + ([ex] if ex else []))
                 break  # one lesson per puzzle
     except zstandard.ZstdError as e:
         print("stream ended (truncated file is expected):", e)
@@ -127,25 +146,27 @@ print(n, "puzzles scanned")
 
 rng = random.Random(2026)
 res = {}
-for lid, mode, _, (lo, hi), _ in lessons:
+for lid, mode, _, (lo, hi), _, pat, per in lessons:
     pool = cands[lid]
     rng.shuffle(pool)
+    if len(pool) < per:
+        extra = backup[lid]; rng.shuffle(extra); pool = pool + extra[:per - len(pool)]
     buckets = [[] for _ in range(6)]
     for c in pool:
         buckets[min(5, (c[3] - lo) * 6 // (hi - lo + 1))].append(c)
     chosen = []
-    while len(chosen) < PER_LESSON and any(buckets):
+    while len(chosen) < per and any(buckets):
         for bk in buckets:
-            if bk and len(chosen) < PER_LESSON:
+            if bk and len(chosen) < per:
                 chosen.append(bk.pop())
     rng.shuffle(chosen)
     res[lid] = chosen
-    print(f"{lid:10s} {mode:7s} {len(chosen):3d}  (candidates {len(pool)})")
+    print(f"{lid:12s} {mode:7s} {str(pat or ''):9s} {len(chosen):3d}  (strict {len(cands[lid])}, loose {len(backup[lid])})")
     if len(chosen) < 30:
         print("  WARNING: too few problems")
 
 with open(out, "w", encoding="utf-8") as f:
-    f.write("// Calculation problems from the Lichess puzzle database (CC0). Generated by tools/build_calc.py\n")
-    f.write("// [id, fen, moves, rating, extra]  extra: scan {q, ans} / line {san, diff} / choose {dec, san} / {san}\n")
-    f.write("window.CALCPZ=" + json.dumps(res, separators=(",", ":"), ensure_ascii=False) + ";\n")
+    f.write(f"// Problems for {os.path.basename(calc_js)} from the Lichess puzzle database (CC0). Generated by tools/build_calc.py\n")
+    f.write("// [id, fen, moves, rating, extra]  extra: scan {q, ans} / line {san, diff} / choose {dec, san} / {san}; speed sets have no extra\n")
+    f.write(f"window.{var}=" + json.dumps(res, separators=(",", ":"), ensure_ascii=False) + ";\n")
 print("wrote", out)

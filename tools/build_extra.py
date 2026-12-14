@@ -11,7 +11,12 @@ used = {p[0] for v in json.loads(t[t.index("{"): t.rindex("}") + 1]).values() fo
 
 rng = random.Random(7)
 R_LO, R_HI, STEP, PER = 400, 2800, 50, 70
-rated = {b: [] for b in range(R_LO, R_HI, STEP)}
+rated = {b: [] for b in range(R_LO, R_HI, STEP)}     # attacking puzzles
+quiet = {b: [] for b in range(R_LO, R_HI, STEP)}     # other tactics
+# The user's style is attacking: ~75% of rated puzzles hit the king or sacrifice, and pure defence tasks are left out.
+ATTACK = {"sacrifice", "kingsideAttack", "queensideAttack", "attackingF2F7", "exposedKing", "mate", "doubleCheck"}
+DEFENCE = {"defensiveMove", "equality"}
+ATTACK_SHARE = 0.75
 blind = {"m1": [], "tac": [], "m2": []}
 LIMIT = {"m1": (8, 1700), "tac": (8, 1900), "m2": (9, 2000)}  # (max pieces, max rating)
 
@@ -41,8 +46,9 @@ with open(src, "rb") as fh:
                 continue
             themes = set(p[7].split())
             b = (rating - R_LO) // STEP * STEP + R_LO
-            if b in rated and len(rated[b]) < PER * 4:
-                rated[b].append([pid, fen, " ".join(moves), rating])
+            tgt = rated if themes & ATTACK else quiet
+            if b in rated and not themes & DEFENCE and len(tgt[b]) < PER * 4:
+                tgt[b].append([pid, fen, " ".join(moves), rating])
             kind = "m1" if "mateIn1" in themes else "m2" if "mateIn2" in themes else \
                 "tac" if ("short" in themes and "mate" not in themes and "endgame" in themes) else None
             if kind and len(blind[kind]) < 2000:
@@ -56,9 +62,11 @@ with open(src, "rb") as fh:
 
 pool = []
 for b, lst in rated.items():
-    rng.shuffle(lst)
-    pool += lst[:PER]
-    print(f"rated {b}-{b + STEP - 1}: {min(PER, len(lst))}")
+    rng.shuffle(lst); rng.shuffle(quiet[b])
+    na = min(len(lst), round(PER * ATTACK_SHARE))
+    take = lst[:na] + quiet[b][:PER - na]
+    pool += take
+    print(f"rated {b}-{b + STEP - 1}: {len(take)} ({na} attacking)")
 pool.sort(key=lambda x: x[3])
 with open(out_rated, "w", encoding="utf-8") as f:
     f.write("// Rated puzzle pool from the Lichess puzzle database (CC0). [id, fen, moves, rating], sorted by rating\n")

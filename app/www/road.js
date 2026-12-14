@@ -2,26 +2,33 @@
 /* ---------- The Path: one fixed order through every section ----------
    A step opens only when every step before it is finished, and inside a step the items open one by one.
    Item keys: "L:<lessonId>" (lesson passed = 7/10), "O:<openingId>" (every line mastered once = 3 perfect runs),
-   "M:<mind level index>" (level passed = 90%+). Middlegame stages below your rating stage count as done.
+   "M:<mind level index>" (level passed = 90%+), "S:<speed level index>" (target score reached in a 3-minute run). Middlegame stages below your rating stage count as done.
    Rated puzzles and the Woodpecker review are always open. */
 const ROAD_DEF = [
   { id: "op1", tab: "openings", name: "Openings I: principles + first repertoire", why: "Start with a sound opening for each colour.", items: ["L:opening", "O:italian", "O:qgd"] },
   { id: "ctr", tab: "counter", name: "Counter-openings", why: "Then learn to beat the London, the Italian and early queen attacks.", items: ["O:anti_london", "O:anti_italian", "O:anti_queen"] },
   { id: "mg1", tab: "middle", name: "Middlegame 1: Foundations", stage: 0 },
+  { id: "sp1", tab: "speed", name: "Speed I: mate-in-one flash", items: ["S:0"] },
   { id: "me1", tab: "mind", name: "Mind's Eye 1: see the squares", mstage: 0 },
   { id: "mg2", tab: "middle", name: "Middlegame 2: Club Player", stage: 1 },
+  { id: "at1", tab: "attack", name: "Attack I: The Art of Attack", attack: 0 },
+  { id: "sp2", tab: "speed", name: "Speed II: one-move strikes", items: ["S:1"] },
   { id: "me2", tab: "mind", name: "Mind's Eye 2: piece geometry", mstage: 1 },
   { id: "ca1", tab: "calc", name: "Intro to Calculation", calc: 0 },
   { id: "eg1", tab: "endgame", name: "Endgame I: kings and pawns", items: ["L:opposition", "L:basicmates", "L:pawnend", "L:promotion"] },
   { id: "op2", tab: "openings", name: "Openings II: Ruy Lopez & Najdorf", why: "The two most played GM openings.", items: ["O:ruy", "O:najdorf"] },
   { id: "mg3", tab: "middle", name: "Middlegame 3: Sharp Tactician", stage: 2 },
+  { id: "sp3", tab: "speed", name: "Speed III: mate-in-two patterns", items: ["S:2"] },
   { id: "me3", tab: "mind", name: "Mind's Eye 3: board memory", mstage: 2 },
+  { id: "at2", tab: "attack", name: "Attack II: Brilliant Sacrifices", attack: 1 },
   { id: "mg4", tab: "middle", name: "Middlegame 4: Strong Club Player", stage: 3 },
+  { id: "sp4", tab: "speed", name: "Speed IV: sacrifice reflexes", items: ["S:3"] },
   { id: "eg2", tab: "endgame", name: "Endgame II: rooks and minor pieces", items: ["L:rookend", "L:zugzwang", "L:philidor", "L:minorend"] },
   { id: "me4", tab: "mind", name: "Mind's Eye 4: moves in your head", mstage: 3 },
   { id: "ca2", tab: "calc", name: "Advanced Calculation", calc: 1 },
   { id: "op3", tab: "openings", name: "Openings III: the rest of a GM repertoire", items: ["O:anti_sic", "O:fr_caro", "O:eng_reti"] },
   { id: "mg5", tab: "middle", name: "Middlegame 5: Expert Path", stage: 4 },
+  { id: "sp5", tab: "speed", name: "Speed V: attacking blitz", items: ["S:4"] },
   { id: "me5", tab: "mind", name: "Mind's Eye 5: blindfold puzzles", mstage: 4 },
   { id: "mg6", tab: "middle", name: "Middlegame 6: The 2000 Club", stage: 5 }
 ];
@@ -33,6 +40,7 @@ function roadInit() {
     if (s.stage != null) items = STAGES[s.stage].lessons.filter(l => tabOf(l) === "middle").map(l => "L:" + l.id);
     if (s.mstage != null) items = LV.filter(l => l.stage === s.mstage).map(l => "M:" + l.idx);
     if (s.calc != null) items = CALC[s.calc].lessons.map(l => "L:" + l.id);
+    if (s.attack != null) items = ATTACK[s.attack].lessons.map(l => "L:" + l.id);
     items = items.filter(k => k[0] !== "L" || LESSONS[k.slice(2)]).filter(k => k[0] !== "O" || REP_BY[k.slice(2)]);
     return Object.assign({}, s, { items });
   });
@@ -48,6 +56,7 @@ function itemDone(k) {
   }
   if (t === "O") return opDoneEver(REP_BY[id]);
   if (t === "M") return lvSt(+id).stars > 0;
+  if (t === "S") return !!SPEED[+id] && speedBest(+id) >= SPEED[+id].target;
   return false;
 }
 /* status of every item and step: "done" | "open" | "locked" */
@@ -77,16 +86,18 @@ function itemName(k) {
   const t = k[0], id = k.slice(2);
   if (t === "L") return LESSONS[id] ? LESSONS[id].title : id;
   if (t === "O") return REP_BY[id] ? REP_BY[id].name : id;
+  if (t === "S") return SPEED[+id] ? "Speed: " + SPEED[+id].title : id;
   return LV[+id] ? "Mind's Eye: " + LV[+id].name : id;
 }
 function itemHref(k) {
   const t = k[0], id = k.slice(2);
-  return t === "L" ? "#/lesson/" + id : t === "O" ? "#/op/" + id : "#/mlevel/" + id;
+  return t === "L" ? "#/lesson/" + id : t === "O" ? "#/op/" + id : t === "S" ? "#/speed" : "#/mlevel/" + id;
 }
 function itemProgress(k) {
   const t = k[0], id = k.slice(2);
   if (t === "L") return S.done[id] != null ? `best ${S.done[id]}/10, need 7` : "not started";
   if (t === "O") { const o = REP_BY[id]; return `${o.lines.filter((_, i) => Math.max(lineSt(id, i).best || 0, lineSt(id, i).streak) >= MASTER).length}/${o.lines.length} lines mastered`; }
+  if (t === "S") return `best ${speedBest(+id)}, need ${SPEED[+id].target} in 3 min`;
   const s = lvSt(+id); return s.plays ? `best ${s.best}%, need 90%` : "not started";
 }
 /* the item that has to be finished before k opens */
@@ -124,12 +135,12 @@ function lockedTab(tab, title) {
     (r.cur ? `<button class="btn go" onclick="go('${itemHref(r.cur.k)}')">Continue: ${esc(itemName(r.cur.k))}</button>` : "") +
     `<button class="btn sec" onclick="go('#/path')">See my whole path</button>`;
 }
-const TABNAME = { openings: "Openings", counter: "Counter", middle: "Middlegame", endgame: "Endgame", mind: "Mind's Eye", calc: "Calculation" };
+const TABNAME = { openings: "Openings", counter: "Counter", middle: "Middlegame", endgame: "Endgame", mind: "Mind's Eye", calc: "Calculation", attack: "Attack", speed: "Puzzles &rarr; Speed" };
 function pathScreen() {
   setTitle("My Path", true);
   const r = roadState(); roadInit();
   const done = r.step.filter(x => x === "done").length;
-  $view.innerHTML = teacher(`Your training path: <b>${ROAD.length} steps</b> in the right order &mdash; openings first, then counter-openings, middlegame, Mind's Eye, calculation and endgames, rising in difficulty. Each step opens when the one before is finished. <b>Puzzles</b> are always open.`) +
+  $view.innerHTML = teacher(`Your training path: <b>${ROAD.length} steps</b> in the right order &mdash; openings first, then counter-openings, middlegame, <b>speed runs</b>, Mind's Eye, <b>attack &amp; sacrifices</b>, calculation and endgames, rising in difficulty. Each step opens when the one before is finished. <b>Puzzles</b> are always open.`) +
     `<div class="row muted" style="margin:0 4px 8px"><span>${done}/${ROAD.length} steps finished</span><span>Middlegame stages below your rating are skipped</span></div>` +
     (r.cur ? `<button class="btn go" onclick="go('${itemHref(r.cur.k)}')">Continue: ${esc(itemName(r.cur.k))}</button>` : "") +
     ROAD.map((s, i) => {

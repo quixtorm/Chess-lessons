@@ -198,12 +198,12 @@ window.STAGES = [
 <h3>Where to find them</h3><ul><li>A move that <b>takes away the last escape square</b> before a mate.</li>
 <li>A retreat that <b>creates a double threat</b>.</li><li>A move that puts the opponent in <b>zugzwang</b>.</li></ul>
 <div class="tip">If all forcing moves fail, ask: "What would I play if it were my move twice?" Then find the quiet move that sets it up.</div>` },
-  { id: "defense", title: "Defensive Moves", cat: "Strategy", themes: ["defensiveMove"],
-    html: `<p>Rating gains at 1600+ come as much from <b>saving bad positions</b> as from winning good ones.</p>
-<h3>Defensive techniques</h3><ul><li><b>Find the threat first</b>: what does my opponent want to play next?</li>
-<li><b>Counterattack</b> with a check or bigger threat (a defensive zwischenzug).</li>
-<li><b>Trade the attacking pieces</b>, especially the opponent's best attacker.</li>
-<li><b>Only move</b>: sometimes just one move holds. Calculate every candidate calmly.</li></ul>` },
+  { id: "oppcastle", title: "Opposite-Side Castling Attacks", cat: "Attacking", themes: ["queensideAttack"],
+    html: `<p>When the kings castle on <b>opposite sides</b>, the game becomes a race: whoever opens the enemy king first wins. Defence is too slow &mdash; attack!</p>
+<h3>Race rules</h3><ul><li><b>Pawn storm</b>: push the pawns in front of HIS king (they cost you nothing, your own king is not behind them).</li>
+<li><b>Open a file</b>: sacrifice a pawn or a piece to open the b-, c- or g-, h-file. One tempo matters more than a pawn.</li>
+<li><b>Don't defend, counter</b>: answer his attack with a faster one. Every move must create a threat.</li></ul>
+<div class="tip">These problems are attacks on a king castled queenside (a1-c1 area). Look for sacrifices on b2/b7, a2/a7 and c2/c7.</div>` },
   { id: "mate3", title: "Mate in Three and More", cat: "Attacking", themes: ["mateIn3", "mateIn4"],
     html: `<p>Longer mates train <b>calculation</b>: holding a position in your head and checking every defense.</p>
 <h3>Calculation discipline</h3><ol><li>Choose <b>candidate moves</b> (forcing first).</li>
@@ -248,9 +248,12 @@ window.STAGES = [
   { id: "master", title: "Master Game Moments", cat: "Master Games", themes: ["master", "masterVsMaster"],
     html: `<p>These positions come from games of titled players. Strong players lose to tactics too &mdash; and win with them.</p>
 <p>Study how the pieces were placed <b>before</b> the tactic: active pieces, open lines and weaknesses are the soil from which tactics grow. That's the bridge between strategy and tactics.</p>` },
-  { id: "equality", title: "Finding the Only Move", cat: "Strategy", themes: ["equality"],
-    html: `<p>Sometimes the best you can get is <b>equality</b> &mdash; and every other move loses. These problems train resilience and accuracy under pressure.</p>
-<p>Look for: perpetual check, stalemate tricks, fortress ideas, and counter-sacrifices that liquidate into a drawn endgame.</p>` },
+  { id: "brilliant", title: "Brilliant Combinations", cat: "Attacking", themes: ["sacrifice+veryLong", "sacrifice+mateIn4", "sacrifice+mateIn5"],
+    html: `<p>The combinations that end up in books: a sacrifice, then another, then mate or a crushing material win. They are long (4+ moves) and every move is forcing.</p>
+<h3>How 2000+ players find them</h3><ul><li>They <b>know the patterns</b> (Greek gift, h-file, decoy, smothered mate) &mdash; the Attack section trained exactly these.</li>
+<li>They <b>trust forcing moves</b>: each check or capture removes the opponent's choice, so the line can be calculated to the end.</li>
+<li>They <b>check the final position</b> once more before the first sacrifice.</li></ul>
+<div class="tip">Take your time: 3&ndash;5 minutes per problem is normal. A brilliant combination is calculated, not guessed.</div>` },
   { id: "underpromo", title: "Rare Tricks", cat: "Tactics", themes: ["underPromotion", "enPassant", "castling", "attackingF2F7"],
     html: `<p>Special moves create special tactics: <b>underpromotion</b> (to avoid stalemate or give a knight check), <b>en passant</b> (opening a line), <b>castling</b> with tempo, and attacks on <b>f2/f7</b>.</p>
 <p>A 2000 player never forgets the rules can be weapons.</p>` }

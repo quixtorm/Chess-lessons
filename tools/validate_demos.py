@@ -1,12 +1,15 @@
 """Checks every lesson demo in app/www/demos.js with python-chess.
-Usage: python -I tools/validate_demos.py app/www/demos.js app/www/lessons.js app/www/calc.js
+Usage: python -I tools/validate_demos.py app/www/demos.js app/www/attackdemos.js app/www/lessons.js app/www/calc.js app/www/attack.js
+(files ending in "demos.js" hold demos, the others lessons)
 """
 import json, re, sys
 import chess
 
-demos_js, *lessons_files = sys.argv[1:]
-txt = open(demos_js, encoding="utf-8").read()
-demos = json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
+demos = {}
+for f in [a for a in sys.argv[1:] if a.endswith("demos.js")]:
+    txt = open(f, encoding="utf-8").read()
+    demos.update(json.loads(txt[txt.index("{"): txt.rindex("}") + 1]))
+lessons_files = [a for a in sys.argv[1:] if not a.endswith("demos.js")]
 lesson_ids = [i for f in lessons_files for i in re.findall(r'\{ id: "(\w+)", title', open(f, encoding="utf-8").read())]
 
 def mate_in(b, n):
@@ -68,8 +71,6 @@ for lid, d in demos.items():
     if d.get("mate") and not b.is_checkmate(): err(lid, "final position is not checkmate")
     if lid == "mate3":
         if mate_in(start.copy(), 2) or not mate_in(start.copy(), 3): err(lid, "not a true mate in 3")
-    if lid in ("equality", "a_defend"):
-        if not perpetual(start.copy(), 8, frozenset()): err(lid, "no forced perpetual")
     print(f"ok   {lid:12s} {len(d['steps'])} steps{'  (mate)' if d.get('mate') else ''}")
 print("ERRORS:", errors)
 sys.exit(1 if errors else 0)

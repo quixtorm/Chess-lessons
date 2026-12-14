@@ -26,12 +26,12 @@ window.CALC = [
 <li>Aagaard's three questions: <b>Where are the weaknesses? Which is my worst piece? What does my opponent want?</b></li></ul>
 <h3>Then calculate them one by one</h3><p>Go through each line once, clearly, to the end. Don't jump back and forth between moves &mdash; that wastes time and creates confusion (the "Kotov syndrome": after long thinking, playing a move you never checked).</p>
 <div class="tip">These are 3-move combinations. Before your first move, name at least two candidates to yourself.</div>` },
-  { id: "c_reply", title: "Your Opponent's Best Reply", mode: "normal", themes: ["defensiveMove"], band: [1100, 1800], plies: [2, 8],
+  { id: "c_reply", title: "Your Opponent's Best Reply", mode: "normal", themes: ["attraction", "deflection"], band: [1100, 1800], plies: [4, 8],
     html: `<p>The most common calculation mistake: you look at your move, then imagine the opponent plays the reply you <i>want</i>. Masters do the opposite &mdash; they look for the opponent's <b>strongest</b> answer.</p>
 <h3>The opponent's resources</h3><ul><li>His <b>checks</b> and <b>captures</b> after your move (especially an in-between check).</li>
 <li>Counter-attacks: attacking your queen or king instead of defending.</li><li>Defensive moves: blocking, giving the king air, bringing a defender.</li></ul>
 <h3>Rule of thumb</h3><p>If you are sure your move works, start with his weakest-looking replies to confirm quickly. If you have doubts, start with his <b>best</b> reply &mdash; that is where the refutation hides.</p>
-<div class="tip">In these problems YOU must find the defence: your opponent has a strong threat. Find the move that stops it.</div>` },
+<div class="tip">In these problems you attack with a sacrifice (a decoy or a deflection). Before you play it, ask: <b>what is his best way to say no?</b> Take the bait, refuse it, give a check &mdash; your combination must beat every answer.</div>` },
   { id: "c_end", title: "Calculate to the End & Count", mode: "line", themes: ["long", "veryLong"], band: [1100, 1800], plies: [6, 10],
     html: `<p>A line is finished only when you reach a <b>quiet position</b>: no checks, no captures, no direct threats left. Stop in the middle of an exchange and you will misjudge it.</p>
 <h3>At the end of every line</h3><ol><li>Make sure the position is quiet (can anyone take something?).</li><li><b>Count the material</b>: pawn 1, knight 3, bishop 3, rook 5, queen 9.</li>
@@ -70,12 +70,13 @@ window.CALC = [
 <li>Only then look for the next forcing move from that picture.</li></ul>
 <p>This is why Mind's Eye training matters: a clear picture at move 3 is worth more than a blurry one at move 6.</p>
 <div class="tip">Three-move combinations, and the pieces never move until you finish. After each reply, stop for a second and rebuild the picture.</div>` },
-  { id: "a_defend", title: "Emergency Exits: Find the Only Move", mode: "normal", themes: ["equality", "defensiveMove"], band: [1800, 2300], plies: [2, 10],
-    html: `<p>When you are worse, calculation has a different goal: find the <b>only move</b> that holds. Dvoretsky taught to always check the "emergency exits" first:</p>
-<ul><li><b>Perpetual check</b> &mdash; can your queen or rook check forever?</li><li><b>Stalemate</b> tricks when your king has no moves.</li>
-<li>Forcing exchanges into a drawn endgame (opposite bishops, rook endings a pawn down).</li><li>Counter-attack: a threat of your own that is faster than his.</li></ul>
-<h3>Mindset</h3><p>The defender must calculate <i>more</i> precisely than the attacker. Look at every check you have before accepting a loss.</p>
-<div class="tip">These positions look lost or dangerous. Find the only move that saves you These positions look lost or dangerous. Find the move that saves the game (usually a draw).mdash; a perpetual, a counter-attack or an exact defence.</div>` },
+  { id: "a_attack", title: "Calculate the Sacrifice to the End", mode: "blind", themes: ["sacrifice+long"], band: [1600, 2200], plies: [6, 6],
+    html: `<p>Attacking players win because they <b>calculate the sacrifice to the end</b> before they play it. Tal could sacrifice "intuitively" because he had calculated thousands of such lines before.</p>
+<h3>The attacker's calculation routine</h3><ol><li><b>Picture the target</b>: mate, or winning the material back with interest.</li>
+<li>List every <b>forcing</b> follow-up after the sacrifice: checks first, then captures, then threats.</li>
+<li>For each defence, find your <b>next forcing move</b>. If at some point you have no forcing move, the attack has run out &mdash; stop and count.</li>
+<li><b>Blunder-check the final position</b>: no back-rank mate or perpetual for him.</li></ol>
+<div class="tip">Hands off: the pieces do not move. Sacrifice, then play the whole combination in your head, like in a real game before you touch the piece.</div>` },
   { id: "a_deep", title: "Deep Calculation: Mate in 3 Blind", mode: "blind", themes: ["mateIn3"], band: [1400, 2100], plies: [6, 6],
     html: `<p>The final test: three-move mates, calculated completely in your head before the pieces show anything.</p>
 <h3>The full routine</h3><ol><li><b>Scan</b>: checks, captures, threats &mdash; for both sides.</li><li><b>Candidates</b>: 2&ndash;4 moves, forcing ones first.</li>

@@ -157,10 +157,6 @@ window.DEMOS = {
   {"move": "d2h6", "say": "Qh6!! A <b>quiet move</b>: no check, no capture. Threat: Qg7#.", "arrows": ["h6g7:r"]},
   {"say": "The king can't run: f8 and h8 are covered.", "marks": ["f8:r", "h8:r"]},
   {"move": "a7a6 h6g7", "say": "...a6 Qg7#."}], "mate": true},
-"defense": {"fen": "3r2k1/1p3p1p/6p1/1Q6/8/8/5PPP/6K1 w - - 0 1", "steps": [
-  {"say": "Tempting to grab b7...", "arrows": ["b5b7:y"]},
-  {"say": "First find Black's threat: ...Rd1 is MATE. My king has no escape square!", "arrows": ["d8d1:r"], "marks": ["g1:r"]},
-  {"move": "h2h3", "say": "h3! Give the king air. <b>Defend first</b>, then think about b7.", "marks": ["h2:g"]}]},
 "mate3": {"fen": "8/5k2/8/8/8/8/8/RR4K1 w - - 0 1", "steps": [
   {"say": "Two rooks vs a lone king: the <b>rook ladder</b>. Plan three moves ahead."},
   {"move": "b1b6", "say": "Rb6! Cut the king off from the 6th rank.", "marks": ["a6:b","b6:b","c6:b","d6:b","e6:b","f6:b","g6:b","h6:b"]},
@@ -212,13 +208,6 @@ window.DEMOS = {
   {"move": "b3b8", "say": "Qb8+!! The queen sacrifice."},
   {"move": "d7b8", "say": "Nxb8"},
   {"move": "d1d8", "say": "Rd8#. Active pieces and open lines made it possible.", "arrows": ["g5d8:b"]}], "mate": true},
-"equality": {"fen": "6k1/6p1/8/8/8/8/rq6/4Q1K1 w - - 0 1", "steps": [
-  {"say": "I'm a queen and rook down. Can I still save the game?"},
-  {"move": "e1e8", "say": "Qe8+!"},
-  {"move": "g8h7", "say": "Kh7"},
-  {"move": "e8h5", "say": "Qh5+", "arrows": ["h5h7:r"]},
-  {"move": "h7g8", "say": "Kg8"},
-  {"move": "h5e8", "say": "Qe8+ &mdash; and again, forever. <b>Perpetual check = draw.</b>"}]},
 "underpromo": {"fen": "8/2q1P1k1/8/8/8/8/8/K7 w - - 0 1", "steps": [
   {"say": "My pawn promotes. A queen? Look closer..."},
   {"say": "A KNIGHT on e8 would check the king and hit the queen!", "arrows": ["e8g7:r", "e8c7:r"], "marks": ["e8:y"]},
@@ -234,6 +223,5 @@ window.DEMOS = {
 "a_zwisch": {"fen": "4r1k1/5ppp/2q5/8/8/5b1P/5PP1/3QR1K1 w - - 0 1", "steps": [{"say": "Black just took my knight: ...Bxf3. It attacks my queen. The automatic move is Qxf3...", "arrows": ["d1f3:y"]}, {"say": "But calculate the opponent's in-between move: after Qxf3?, Black plays <b>Rxe1+</b> and wins my rook!", "arrows": ["e8e1:r"]}, {"say": "So I use the in-between move myself: <b>first a check</b>, then recapture.", "arrows": ["e1e8:g"]}, {"move": "e1e8", "say": "Rxe8+! With check."}, {"move": "c6e8", "say": "Qxe8 (forced)."}, {"move": "d1f3", "say": "Qxf3 &mdash; now I recapture safely. Material is equal instead of a rook down."}]},
 "a_elim": {"fen": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 5", "steps": [{"say": "Three candidates: Nxd5, e3 and Nf3. Use <b>elimination</b>: look for each move's fault.", "arrows": ["c3d5:y", "e2e3:g", "g1f3:b"]}, {"say": "Nxd5 wins a pawn because the f6 knight is pinned... or is it? Check Black's best reply.", "arrows": ["g5d8:y"]}, {"move": "c3d5", "say": "Nxd5?"}, {"move": "f6d5", "say": "...Nxd5! The 'pinned' knight takes anyway."}, {"move": "g5d8", "say": "Bxd8 &mdash; I win the queen?"}, {"move": "f8b4", "say": "...Bb4+! The check I forgot."}, {"move": "d1d2 b4d2 e1d2 e8d8", "say": "Qd2 Bxd2+ Kxd2 Kxd8 &mdash; Black is a piece up (the <b>Elephant Trap</b>)."}, {"say": "Nxd5 has a fault &rarr; <b>eliminated</b>. e3 and Nf3 are both fine; compare their difference, then pick one."}]},
 "a_steps": {"fen": "r5k1/6pp/8/6N1/8/3Q4/1q3PPP/6K1 w - - 0 1", "steps": [{"say": "A deep line: 5 moves. We use <b>stepping stones</b> &mdash; stop every 2 moves and rebuild the picture."}, {"move": "d3c4", "say": "Qc4+ (if ...Kf8, Qf7# at once)."}, {"move": "g8h8", "say": "Kh8"}, {"move": "g5f7", "say": "Nf7+"}, {"move": "h8g8", "say": "Kg8. <b>Stone 1:</b> king g8, my queen c4 on the diagonal, knight f7. What's new? The h6 square."}, {"move": "f7h6", "say": "Nh6++ &mdash; double check!", "arrows": ["c4g8:r", "h6g8:r"]}, {"move": "g8h8", "say": "Kh8. <b>Stone 2:</b> king h8, its own pawns on g7 and h7 box it in."}, {"move": "c4g8", "say": "Qg8+!! A queen sacrifice."}, {"move": "a8g8", "say": "Rxg8"}, {"move": "h6f7", "say": "Nf7# &mdash; <b>smothered mate</b>, found by calculating in stages."}], "mate": true},
-"a_defend": {"fen": "6k1/6p1/8/8/8/1q6/r5PP/4Q2K w - - 0 1", "steps": [{"say": "I am a queen and rook down and Black threatens ...Rxg2. Am I lost?", "arrows": ["a2g2:r"]}, {"say": "Before giving up: <b>emergency exits</b>. Do I have checks? Qe8+!", "arrows": ["e1e8:g"]}, {"move": "e1e8", "say": "Qe8+"}, {"move": "g8h7", "say": "Kh7"}, {"move": "e8h5", "say": "Qh5+"}, {"move": "h7g8", "say": "Kg8"}, {"move": "h5e8", "say": "Qe8+ &mdash; the king can't escape the checks. <b>Perpetual check: draw!</b>"}]},
 "a_deep": {"fen": "5rk1/5ppp/8/3N3Q/8/5R2/q4PPP/6K1 w - - 0 1", "mate": true, "steps": [{"say": "The full routine on a mate in 3. <b>Scan</b>: my checks are Ne7+ and Qxh7+. Black threatens ...Qb1+ and ...Qxb2-style raids.", "arrows": ["d5e7:y", "h5h7:y"]}, {"say": "<b>Candidates</b>: Qxh7+? Kxh7 and then Rh3+ is not mate &mdash; the king walks to g8. So first take g8 and g6 away from the king.", "marks": ["g8:y", "g6:y"]}, {"say": "Ne7+ does exactly that! After ...Kh8 (f8 is blocked by its own rook) the knight guards g8 and g6.", "arrows": ["d5e7:g", "e7g8:b", "e7g6:b"]}, {"move": "d5e7", "say": "Ne7+"}, {"move": "g8h8", "say": "Kh8 (forced). <b>Stepping stone</b>: king h8, knight e7, my queen h5 and rook f3. Now the sacrifice."}, {"move": "h5h7", "say": "Qxh7+!! The queen is the bait."}, {"move": "h8h7", "say": "Kxh7 (forced). <b>Blunder check</b>: can anything block the h-file? No."}, {"move": "f3h3", "say": "Rh3# &mdash; <b>Anastasia's mate</b>, calculated to the end before the first move."}]}
 };
