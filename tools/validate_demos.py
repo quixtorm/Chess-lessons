@@ -1,13 +1,13 @@
 """Checks every lesson demo in app/www/demos.js with python-chess.
-Usage: python -I tools/validate_demos.py app/www/demos.js app/www/lessons.js
+Usage: python -I tools/validate_demos.py app/www/demos.js app/www/lessons.js app/www/calc.js
 """
 import json, re, sys
 import chess
 
-demos_js, lessons_js = sys.argv[1:3]
+demos_js, *lessons_files = sys.argv[1:]
 txt = open(demos_js, encoding="utf-8").read()
 demos = json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
-lesson_ids = re.findall(r'\{ id: "(\w+)", title', open(lessons_js, encoding="utf-8").read())
+lesson_ids = [i for f in lessons_files for i in re.findall(r'\{ id: "(\w+)", title', open(f, encoding="utf-8").read())]
 
 def mate_in(b, n):
     for m in list(b.legal_moves):
@@ -68,7 +68,7 @@ for lid, d in demos.items():
     if d.get("mate") and not b.is_checkmate(): err(lid, "final position is not checkmate")
     if lid == "mate3":
         if mate_in(start.copy(), 2) or not mate_in(start.copy(), 3): err(lid, "not a true mate in 3")
-    if lid == "equality":
+    if lid in ("equality", "a_defend"):
         if not perpetual(start.copy(), 8, frozenset()): err(lid, "no forced perpetual")
     print(f"ok   {lid:12s} {len(d['steps'])} steps{'  (mate)' if d.get('mate') else ''}")
 print("ERRORS:", errors)

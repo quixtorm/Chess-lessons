@@ -5,31 +5,36 @@ const REP_BY = {}; REP.forEach(o => REP_BY[o.id] = o);
 const MASTER = 3; // perfect runs in a row = line mastered
 const opTab = o => o.group === "open" ? "openings" : "counter";
 function lineSt(opId, li) { const o = S.op[opId] = S.op[opId] || {}; return o[li] = o[li] || { streak: 0, runs: 0, perfect: 0 }; }
-function opMastered(o) { return o.lines.filter((_, i) => lineSt(o.id, i).streak >= MASTER).length; }
+function opMastered(o) { return o.lines.filter((_, i) => { const st = lineSt(o.id, i); return Math.max(st.best || 0, st.streak) >= MASTER; }).length; } // once mastered, a line stays mastered
 function stars(n) { return `<span class="stars">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}">&#9733;</i>`).join("")}</span>`; }
 
 function repList(group) {
-  const open = group === "open";
-  setTitle(open ? "Openings" : "Counter-Openings", false, open ? "openings" : "counter");
+  const open = group === "open", tab = open ? "openings" : "counter";
+  if (!tabOpen(tab)) return lockedTab(tab, open ? "Openings" : "Counter-Openings");
+  setTitle(open ? "Openings" : "Counter-Openings", false, tab);
   const ops = REP.filter(o => o.group === group);
+  const r = roadState();
   const card = o => {
-    const m = opMastered(o), n = o.lines.length;
-    return `<div class="card click opcard" onclick="go('#/op/${o.id}')">
-      <div class="row"><h2>${esc(o.name)}</h2><span class="side ${o.side}">${o.side === "w" ? "White" : "Black"}</span></div>
+    const m = opMastered(o), n = o.lines.length, st = r.item["O:" + o.id] || "open", lock = st === "locked";
+    return `<div class="card click opcard ${lock ? "locked" : ""}" onclick="go('#/op/${o.id}')">
+      <div class="row"><h2>${lock ? LOCK + " " : ""}${esc(o.name)}</h2><span class="side ${o.side}">${o.side === "w" ? "White" : "Black"}</span></div>
       <div class="muted">${esc(o.who)}</div>
-      <div class="bar"><i style="width:${(100 * m / n) | 0}%"></i></div><div class="muted">${m}/${n} lines mastered${m === n ? " &#10003;" : ""}</div></div>`;
+      <div class="bar"><i style="width:${(100 * m / n) | 0}%"></i></div><div class="muted">${m}/${n} lines mastered${st === "done" ? " &#10003; passed" : ""}</div></div>`;
   };
+  const TIER = ["", "Openings I: your first repertoire", "Openings II: the most played GM openings", "Openings III: a complete 1.e4 / ...e6-d5 repertoire"];
+  const ps = r.item["L:opening"] || "open";
   $view.innerHTML = open
-    ? teacher("Your repertoire: <b>one opening for White, one for Black</b>, each with its main replies. Learn a line, then the quiz repeats it until you play it <b>perfectly 3 times in a row</b>.") +
-      `<div class="card click" onclick="go('#/lesson/opening')"><div class="row"><h2>Opening principles &amp; traps</h2><span class="badge ${S.done.opening >= 7 ? "done" : ""}">${S.done.opening >= 7 ? "Passed" : "Start here"}</span></div><div class="muted">Centre, development, king safety + 10 problems</div></div>
-      <h3 class="sec-h">As White</h3>${ops.filter(o => o.side === "w").map(card).join("")}
-      <h3 class="sec-h">As Black</h3>${ops.filter(o => o.side === "b").map(card).join("")}`
-    : teacher("Club players love the <b>London System</b> and the <b>Italian Game</b>. Here is how strong players neutralise them as Black. Quiz each line until it is automatic.") +
+    ? teacher("Learn a line, then the quiz repeats it until you play it <b>perfectly 3 times in a row</b>. An opening is passed when every line has 3 stars &mdash; then the next one opens. The GM openings were chosen from <b>1.1 million master games</b> (Lichess masters database, 2015&ndash;2026).") +
+      [1, 2, 3].map(t => `<h3 class="sec-h">${esc(TIER[t])}</h3>` +
+        (t === 1 ? `<div class="card click" onclick="go('#/lesson/opening')"><div class="row"><h2>Opening principles &amp; traps</h2><span class="badge ${ps === "done" ? "done" : "cur"}">${ps === "done" ? "Passed" : "Start here"}</span></div><div class="muted">Centre, development, king safety + 10 problems</div></div>` : "") +
+        ops.filter(o => (o.tier || 1) === t).map(card).join("")).join("")
+    : teacher("Club players love the <b>London System</b> and the <b>Italian Game</b>. Here is how strong players neutralise them as Black. Quiz each line until it is automatic &mdash; finish one to open the next.") +
       ops.map(card).join("");
 }
 
 function opScreen(id) {
   const o = REP_BY[id]; if (!o) return go("#/openings");
+  if (!itemOpen("O:" + id)) return lockedScreen("O:" + id, o.name);
   setTitle(o.name, true, opTab(o));
   const m = opMastered(o);
   $view.innerHTML = teacher(o.intro) + o.lines.map((l, i) => {
@@ -49,6 +54,7 @@ function moveList(line, n, cur) {
 }
 function learnScreen(id, li) {
   const o = REP_BY[id]; const line = o && o.lines[li]; if (!line) return go("#/openings");
+  if (!itemOpen("O:" + id)) return lockedScreen("O:" + id, o.name);
   setTitle(line.name, true, opTab(o));
   LN = { o, line, li, ply: 0 };
   $view.innerHTML = teacher("") + BOARD_HTML + `<div id="ml"></div>
@@ -74,6 +80,7 @@ function showLearn() {
 let Q = null;
 function quizScreen(id, li) {
   const o = REP_BY[id]; if (!o) return go("#/openings");
+  if (!itemOpen("O:" + id)) return lockedScreen("O:" + id, o.name);
   const single = li != null && li !== "" && o.lines[+li];
   setTitle(single ? "Quiz: " + o.lines[+li].name : o.name + " quiz", true, opTab(o));
   Q = { o, single, queue: single ? [+li] : shuffle(o.lines.map((_, i) => i)), clean: 0, repeats: 0, color: o.side };
@@ -142,7 +149,7 @@ function quizLineEnd() {
   Q.over = true; Q.busy = false;
   const st = lineSt(Q.o.id, Q.li); st.runs++;
   const perfect = Q.errors === 0;
-  if (perfect) { st.streak++; st.perfect++; Q.clean++; } else { st.streak = 0; Q.queue.push(Q.li); Q.repeats++; }
+  if (perfect) { st.streak++; st.perfect++; Q.clean++; st.best = Math.max(st.best || 0, st.streak); } else { st.streak = 0; Q.queue.push(Q.li); Q.repeats++; }
   save();
   const s = Math.min(st.streak, MASTER);
   say(perfect ? `Perfect! ${stars(s)} ${st.streak >= MASTER ? "Line mastered." : `${MASTER - s} more perfect run${MASTER - s > 1 ? "s" : ""} to master it.`}`
@@ -157,9 +164,10 @@ function quizDone() {
   const st = Q.single ? lineSt(o.id, Q.li) : null;
   $view.innerHTML = teacher(Q.single
     ? (st.streak >= MASTER ? `Line mastered ${stars(3)}! Keep it fresh with the full quiz now and then.` : `Perfect run! ${stars(Math.min(st.streak, MASTER))} Play it again to reach 3 stars.`)
-    : `Every line played perfectly${Q.repeats ? ` (after ${Q.repeats} repeat${Q.repeats > 1 ? "s" : ""})` : " on the first try"}! ${m}/${o.lines.length} lines mastered.`, "happy") +
+    : `Every line played perfectly${Q.repeats ? ` (after ${Q.repeats} repeat${Q.repeats > 1 ? "s" : ""})` : " on the first try"}! ${m}/${o.lines.length} lines mastered.${opDoneEver(o) ? " <b>Opening passed</b> &mdash; the next step of your path is open." : " Every line needs 3 stars to pass the opening."}`, "happy") +
   `<div class="big">${Q.single ? stars(Math.min(st.streak, MASTER)) : `${m}/${o.lines.length}`}</div>
   ${Q.single ? `<button class="btn go" onclick="go('#/quiz/${o.id}/${Q.li}?'+Date.now())">Again</button>` : ""}
   <button class="btn ${Q.single ? "sec" : "go"}" onclick="go('#/quiz/${o.id}?'+Date.now())">Quiz all lines${Q.single ? "" : " again"}</button>
-  <button class="btn sec" onclick="go('#/op/${o.id}')">Back to ${esc(o.name)}</button>`;
+  <button class="btn sec" onclick="go('#/op/${o.id}')">Back to ${esc(o.name)}</button>
+  ${opDoneEver(o) && roadState().cur ? `<button class="btn go" onclick="go('${itemHref(roadState().cur.k)}')">Next on your path: ${esc(itemName(roadState().cur.k))}</button>` : ""}`;
 }

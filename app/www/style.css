@@ -156,3 +156,14 @@ main{padding-bottom:84px}
   main:has(.boardwrap) #ctrl{text-align:left!important}
   .teacher .coach{width:84px;height:84px;flex-basis:84px}
 }
+/* training path: locks */
+#tabs button{position:relative}
+#tabs .tlock{display:none;position:absolute;top:2px;right:calc(50% - 22px);font-size:10px}
+#tabs button.locked{opacity:.45}#tabs button.locked .tlock{display:block}
+.tile.locked{opacity:.5}.tile.locked .dia{background:linear-gradient(135deg,#3a3c55,#2c2e44);box-shadow:0 6px 0 #1d1f33}
+.tile .lk{position:absolute;right:6px;top:2px;font-size:16px}
+.opcard.locked{opacity:.5}
+.pathstep{cursor:pointer}.pathstep.lockedstep{opacity:.5;cursor:default}.pathstep h2{font-size:16px}
+.bline,.qline{text-align:center;margin:8px 4px;font-size:15px;line-height:1.6}
+.qline .mono,.bline .mono{word-spacing:3px}
+.cand-g{box-shadow:inset 0 -4px 0 #2fa84f}.cand-b{box-shadow:inset 0 -4px 0 #3a8dde}.cand-y{box-shadow:inset 0 -4px 0 #f0b429}

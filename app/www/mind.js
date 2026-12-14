@@ -134,7 +134,7 @@ const MIND = [
 ];
 const LV = []; MIND.forEach((st, si) => st.levels.forEach(l => { l.stage = si; l.n = l.n || 15; l.idx = LV.length; LV.push(l); }));
 const lvSt = i => S.mind[i] = S.mind[i] || { best: 0, stars: 0, plays: 0 };
-const unlocked = i => i === 0 || lvSt(i - 1).stars > 0;
+const unlocked = i => itemOpen("M:" + i); // follows the training path (road.js)
 function today() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function dayStreak() {
   const set = new Set(S.mdays); let n = 0; const d = new Date();
@@ -143,12 +143,14 @@ function dayStreak() {
 }
 
 function mindHome() {
+  if (!tabOpen("mind")) return lockedTab("mind", "Mind's Eye");
   setTitle("Mind's Eye", false, "mind");
-  const passed = LV.filter((_, i) => lvSt(i).stars > 0).length, cur = LV.findIndex((_, i) => !lvSt(i).stars);
+  const passed = LV.filter((_, i) => lvSt(i).stars > 0).length, cur = LV.findIndex((_, i) => !lvSt(i).stars && unlocked(i));
   const acc = S.mstats.n ? Math.round(100 * S.mstats.ok / S.mstats.n) : 0;
   $view.innerHTML = teacher(`<b>Mind's Eye</b> teaches you to see the board <b>without looking</b> &mdash; from your first coordinate to full blindfold puzzles. It takes months: <b>10&ndash;15 minutes every day</b> beats one long session.`) +
   `<div class="rhead"><div><div class="muted">Levels</div><b>${passed}/${LV.length}</b></div><div><div class="muted">Day streak</div><b>${dayStreak()}</b></div><div><div class="muted">Answers</div><b>${S.mstats.n}</b> <span class="muted">${acc}%</span></div></div>
   <button class="btn go" onclick="go('#/${cur >= 0 ? "mlevel/" + cur : "mwork"}')">${cur >= 0 ? "Continue: " + esc(LV[cur].name) : "Daily workout"}</button>
+  ${cur < 0 && passed < LV.length ? `<p class="muted" style="text-align:center">${LOCK} The next Mind's Eye stage opens later on your path.</p>` : ""}
   ${passed ? `<button class="btn sec" onclick="go('#/mwork')">Daily workout (mix of passed levels)</button>` : ""}` +
   MIND.map((st, si) => `<h3 class="sec-h">${si + 1}. ${esc(st.name)}</h3>` + st.levels.map(l => {
     const s = lvSt(l.idx), open = unlocked(l.idx);
@@ -161,7 +163,7 @@ let M = null;
 function mindLevel(i) {
   const l = LV[i]; if (!l) return go("#/mind");
   setTitle(l.name, true, "mind");
-  if (!unlocked(i)) { $view.innerHTML = teacher(`Locked. Pass <b>${esc(LV[i - 1].name)}</b> first (90% or better).`, "sad") + `<button class="btn" onclick="go('#/mlevel/${i - 1}')">Go to previous level</button>`; return; }
+  if (!unlocked(i)) return lockedScreen("M:" + i, l.name);
   const s = lvSt(i);
   $view.innerHTML = teacher(l.tip) + `<div class="card"><div class="row"><b>Level ${i + 1} &middot; ${l.n} questions</b>${stars(s.stars)}</div>
     <div class="muted">Pass: 90% correct. &#9733; pass &middot; &#9733;&#9733; 100% &middot; &#9733;&#9733;&#9733; 100% and fast (avg &le; ${l.fast}s)</div></div>
@@ -170,7 +172,8 @@ function mindLevel(i) {
 }
 function mindWorkout() {
   setTitle("Daily workout", true, "mind");
-  const pool = LV.filter((_, i) => lvSt(i).stars > 0 || (unlocked(i) && !lvSt(i).stars));
+  const pool = LV.filter((_, i) => lvSt(i).stars > 0 || unlocked(i));
+  if (!pool.length) return go("#/mind");
   mStart(pool, 20, null);
 }
 function mStart(levels, n, li) {
@@ -272,7 +275,7 @@ function mDone() {
     msg = st ? `${pct}% &mdash; level passed! ${stars(st)}${st < 3 ? (st < 2 ? " Get 100% for the second star." : ` Average ${avg.toFixed(1)}s &mdash; get it under ${l.fast}s for 3 stars.`) : " Perfect and fast!"}`
       : `${pct}%. You need 90% to pass. Again &mdash; repetition builds the picture in your head.`;
     $view.innerHTML = teacher(msg, st ? "happy" : "sad") + `<div class="big">${M.ok}/${M.n}</div><p class="muted" style="text-align:center">Average ${avg.toFixed(1)}s per answer</p>
-      ${st && next ? `<button class="btn go" onclick="go('#/mlevel/${M.li + 1}')">Next level: ${esc(next.name)}</button>` : ""}
+      ${st && next && unlocked(M.li + 1) ? `<button class="btn go" onclick="go('#/mlevel/${M.li + 1}')">Next level: ${esc(next.name)}</button>` : st && next ? `<p class="muted" style="text-align:center">${LOCK} The next Mind's Eye stage opens later on your path.</p>${roadState().cur ? `<button class="btn go" onclick="go('${itemHref(roadState().cur.k)}')">Next on your path: ${esc(itemName(roadState().cur.k))}</button>` : ""}` : ""}
       <button class="btn ${st ? "sec" : "go"}" onclick="go('#/mlevel/${M.li}?'+Date.now())">Play again</button>
       <button class="btn sec" onclick="go('#/mind')">Mind's Eye</button>`;
     return;

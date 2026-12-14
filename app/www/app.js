@@ -11,7 +11,9 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 
 const LESSONS = {}; const LESSON_STAGE = {};
 STAGES.forEach(st => st.lessons.forEach(l => { LESSONS[l.id] = l; LESSON_STAGE[l.id] = st; }));
-const PZ = window.PUZZLES || {};
+const CALC = window.CALC || [];
+CALC.forEach(lv => lv.lessons.forEach(l => { l.cat = "Calculation"; l.level = lv; LESSONS[l.id] = l; }));
+const PZ = Object.assign({}, window.PUZZLES || {}, window.CALCPZ || {});
 const PZ_BY_ID = {};
 Object.keys(PZ).forEach(k => PZ[k].forEach(p => PZ_BY_ID[p[0]] = p));
 const RATED = window.RATED || [];
@@ -34,13 +36,14 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 /* ---------- bottom tabs ---------- */
 const EYE = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></svg>`;
-const TABS = [
+const TABS = [ // in the order of the training path
   { id: "puzzles", label: "Puzzles", ic: "♞" }, { id: "openings", label: "Openings", ic: "♙" },
-  { id: "counter", label: "Counter", ic: "♜" }, { id: "middle", label: "Middlegame", ic: "♛" },
-  { id: "endgame", label: "Endgame", ic: "♚" }, { id: "mind", label: "Mind's Eye", ic: EYE }];
+  { id: "counter", label: "Counter", ic: "♜" }, { id: "middle", label: "Middle", ic: "♛" },
+  { id: "mind", label: "Mind's Eye", ic: EYE }, { id: "calc", label: "Calc", ic: "♝" },
+  { id: "endgame", label: "Endgame", ic: "♚" }];
 const $tabs = document.getElementById("tabs");
-$tabs.innerHTML = TABS.map(t => `<button data-t="${t.id}" onclick="go('#/${t.id}')"><span class="ti">${t.ic.length < 3 ? t.ic + "︎" : t.ic}</span><span class="tl">${t.label}</span></button>`).join("");
-function setTab(id) { $tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === id)); }
+$tabs.innerHTML = TABS.map(t => `<button data-t="${t.id}" onclick="go('#/${t.id}')"><span class="ti">${t.ic.length < 3 ? t.ic + "︎" : t.ic}</span><span class="tl">${t.label}</span><span class="tlock">&#128274;</span></button>`).join("");
+function setTab(id) { $tabs.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.t === id); b.classList.toggle("locked", !tabOpen(b.dataset.t)); }); }
 
 /* ---------- Coach Knight (original mascot) ---------- */
 const COACH_SVG = `<svg viewBox="0 0 100 100" class="coach" aria-hidden="true">
@@ -61,12 +64,12 @@ const BOARD_HTML = `<div class="boardwrap"><div class="board" id="board"></div><
 
 /* ---------- rating & menu ---------- */
 function stageFor(r) { const i = STAGES.findIndex(s => r < s.max); return i === -1 ? STAGES.length - 1 : i; }
-function tabOf(l) { return l.cat === "Endgames" ? "endgame" : l.cat === "Openings" ? "openings" : "middle"; }
-function tabLessons(tab) { return STAGES.flatMap(st => st.lessons.filter(l => tabOf(l) === tab)); }
+function tabOf(l) { return l.cat === "Endgames" ? "endgame" : l.cat === "Openings" ? "openings" : l.cat === "Calculation" ? "calc" : "middle"; }
+function tabLessons(tab) { return tab === "calc" ? CALC.flatMap(lv => lv.lessons) : STAGES.flatMap(st => st.lessons.filter(l => tabOf(l) === tab)); }
 function stageProgress(st) { const ls = st.lessons.filter(l => tabOf(l) === "middle"); return [ls.filter(l => S.done[l.id] >= 7).length, ls.length]; }
-function nextInTab(tab, fromStage) {
-  const ls = tabLessons(tab), ci = fromStage ? stageFor(S.rating || 0) : 0;
-  return ls.find(l => STAGES.indexOf(LESSON_STAGE[l.id]) >= ci && !(S.done[l.id] >= 7)) || ls.find(l => !(S.done[l.id] >= 7)) || null;
+function nextInTab(tab) {
+  const r = roadState();
+  return tabLessons(tab).find(l => r.item["L:" + l.id] === "open") || null;
 }
 
 function menu() {
@@ -74,6 +77,7 @@ function menu() {
   const ci = stageFor(S.rating);
   $view.innerHTML = `<div class="card"><div class="row"><div><div class="muted">Your rating</div><div class="big" style="text-align:left;margin:0">${S.rating}</div></div>
     <div style="text-align:right"><div class="muted">Puzzle rating</div><b style="font-size:22px">${S.prating || S.rating}</b><div class="muted">Stage: ${esc(STAGES[ci].name)}</div></div></div></div>
+  <button class="btn go" onclick="go('#/path')">My Path (what to train next)</button>
   <button class="btn" onclick="go('#/rating')">My Roadmap (update rating)</button>
   <button class="btn sec" onclick="go('#/review')">Woodpecker Review (${S.missed.length} missed)</button>
   <button class="btn sec" onclick="go('#/books')">Library &amp; Training Plan</button>`;
@@ -115,26 +119,41 @@ function roadmap() {
 const CAT_ICON = { Tactics: "n", Attacking: "q", Endgames: "k", Openings: "p", Strategy: "r", "Master Games": "b" };
 function pathHtml(lessons) {
   const X = [50, 76, 50, 24]; // zigzag columns (%)
-  const nextL = lessons.find(l => !(S.done[l.id] >= 7));
+  const r = roadState();
+  const nextL = lessons.find(l => r.item["L:" + l.id] === "open");
   let tiles = "";
   lessons.forEach((l, i) => {
-    const done = S.done[l.id] >= 7, cur = nextL && nextL.id === l.id;
+    const st = r.item["L:" + l.id] || "open", done = st === "done", cur = nextL && nextL.id === l.id, lock = st === "locked";
     const x = X[i % 4];
     const deco = i % 2 === 0 ? `<span class="deco" style="left:${x > 50 ? 16 : 70}%;top:${i * 112 + 18}px">${GLYPH[["q", "r", "b", "k", "n", "p"][i % 6]]}︎</span>` : "";
-    tiles += deco + `<button class="tile ${done ? "done" : cur ? "cur" : "todo"}" style="left:${x}%;top:${i * 112 + 30}px" onclick="go('#/lesson/${l.id}')" aria-label="${esc(l.title)}">
+    tiles += deco + `<button class="tile ${done ? "done" : cur ? "cur" : lock ? "todo locked" : "todo"}" style="left:${x}%;top:${i * 112 + 30}px" onclick="go('#/lesson/${l.id}')" aria-label="${esc(l.title)}">
       <span class="dia"><span class="ic">${GLYPH[CAT_ICON[l.cat] || "n"]}︎</span></span>
-      ${done ? `<span class="chk">&#10003;</span>` : ""}${cur ? `<span class="flag">Next</span>` : ""}
+      ${done ? `<span class="chk">&#10003;</span>` : ""}${cur ? `<span class="flag">Next</span>` : ""}${lock ? `<span class="lk">&#128274;</span>` : ""}
       <span class="tlabel">${esc(l.title)}</span></button>`;
   });
   return `<div class="path" style="height:${lessons.length * 112 + 90}px">${tiles}</div>`;
 }
 function lessonMap(tab) {
+  const TT = { endgame: "Endgame", middle: "Middlegame", calc: "Calculation" };
+  if (!tabOpen(tab)) return lockedTab(tab, TT[tab]);
   if (tab === "endgame") {
     setTitle("Endgame", false, "endgame");
-    const ls = tabLessons("endgame"), d = ls.filter(l => S.done[l.id] >= 7).length, nx = ls.find(l => !(S.done[l.id] >= 7));
-    $view.innerHTML = teacher(`<b>Endgame school.</b> Each lesson: I show the key position on the board, then you solve 10 endgame problems. Score 7/10 to pass.`) +
+    const ls = tabLessons("endgame"), d = ls.filter(l => S.done[l.id] >= 7).length, nx = nextInTab("endgame");
+    $view.innerHTML = teacher(`<b>Endgame school.</b> Each lesson: I show the key position on the board, then you solve 10 endgame problems. Score 7/10 to pass and open the next lesson.`) +
       `<div class="row muted" style="margin:0 4px"><span>${ls.length} lessons, easiest first</span><span>${d}/${ls.length} passed</span></div>` + pathHtml(ls) +
       `<div class="dock"><button class="btn go" onclick="go('#/lesson/${(nx || ls[0]).id}')">${nx ? "Next lesson" : "Review lessons"}</button></div>`;
+    return;
+  }
+  if (tab === "calc") {
+    setTitle("Calculation", false, "calc");
+    const nx = nextInTab("calc");
+    $view.innerHTML = teacher(`<b>How masters calculate.</b> One routine, trained step by step: <b>scan</b> checks, captures and threats &rarr; pick <b>candidates</b> &rarr; calculate each line once with the opponent's <b>best reply</b> &rarr; stop at a <b>quiet position</b> and count. Then we do it without moving the pieces.`) +
+      CALC.map((lv, i) => {
+        const d = lv.lessons.filter(l => S.done[l.id] >= 7).length, si = ROAD_DEF.findIndex(s => s.calc === i);
+        const open = roadState().step[si] !== "locked";
+        return `<h3 class="sec-h">${i + 1}. ${esc(lv.name)} ${open ? "" : LOCK}</h3><div class="muted" style="margin:0 4px">${esc(lv.goal)} &middot; ${d}/${lv.lessons.length} passed</div>` + pathHtml(lv.lessons);
+      }).join("") +
+      `<div class="dock"><button class="btn go" onclick="go('#/lesson/${(nx || tabLessons("calc")[0]).id}')">${nx ? "Next lesson" : "Review lessons"}</button></div>`;
     return;
   }
   setTitle("Middlegame", false, "middle");
@@ -142,7 +161,7 @@ function lessonMap(tab) {
   const si = S.viewStage != null ? S.viewStage : ci;
   const st = STAGES[si];
   const ls = st.lessons.filter(l => tabOf(l) === "middle");
-  const nx = ls.find(l => !(S.done[l.id] >= 7)) || nextInTab("middle", true);
+  const nx = nextInTab("middle");
   const [d, n] = stageProgress(st);
   $view.innerHTML = `
   ${teacher(`<b>${esc(st.name)}</b> &middot; ${esc(st.goal)}`)}
@@ -158,6 +177,7 @@ function lessonMap(tab) {
 let L = null;
 function lessonScreen(id) {
   const l = LESSONS[id]; if (!l) return go("#/");
+  if (!itemOpen("L:" + id)) return lockedScreen("L:" + id, l.title);
   const demo = DEMOS[id];
   setTitle(l.title, true, tabOf(l));
   L = { id, demo, step: 0 };
@@ -385,10 +405,11 @@ function pickSet(lessonId) {
 }
 function practice(lessonId, review) {
   if (!review && !LESSONS[lessonId]) return go("#/");
+  if (!review && !itemOpen("L:" + lessonId)) return lockedScreen("L:" + lessonId, LESSONS[lessonId].title);
   const set = review ? S.missed.slice(0, 10).map(id => PZ_BY_ID[id]).filter(Boolean) : pickSet(lessonId);
   setTitle(review ? "Woodpecker Review" : LESSONS[lessonId].title, true, review ? "puzzles" : tabOf(LESSONS[lessonId]));
   if (!set.length) { $view.innerHTML = teacher(review ? "Nothing to review yet! Problems you miss land here." : "No problems found for this lesson yet."); return; }
-  P = { mode: review ? "review" : "lesson", lessonId, set, idx: 0, results: [] };
+  P = { mode: review ? "review" : "lesson", kind: review ? "normal" : LESSONS[lessonId].mode || "normal", lessonId, set, idx: 0, results: [] };
   startPuzzle();
 }
 
@@ -410,20 +431,104 @@ function ratedScreen() {
   startPuzzle();
 }
 function startPuzzle() {
-  const [id, fen, moves, rating] = P.set[P.idx];
-  P.pos = parseFen(fen); P.moves = moves.split(" "); P.ply = 0; P.sel = null; P.failed = false; P.hinted = false; P.busy = true; P.last = null; P.finished = false;
-  P.color = P.pos.turn === "w" ? "b" : "w"; P.rating = rating; P.id = id;
+  const [id, fen, moves, rating, extra] = P.set[P.idx];
+  P.reveal = false; P.pos = parseFen(fen); P.moves = moves.split(" "); P.ply = 0; P.sel = null; P.failed = false; P.hinted = false; P.busy = true; P.last = null; P.finished = false;
+  P.color = P.pos.turn === "w" ? "b" : "w"; P.rating = rating; P.id = id; P.ex = extra || {}; P.shown = null; P.picked = false;
+  const kind = P.kind || "normal";
+  P.blind = kind === "blind";
+  if (kind === "scan" || kind === "line") return calcQuestion();
   renderPuzzle();
   say("Watch your opponent's move...");
   setTimeout(() => {
     if (!P || P.id !== id) return;
     playAuto(); P.busy = false;
     const side = P.color === "w" ? "White" : "Black";
-    const extra = P.mode === "rated" ? ` Worth <b>+${ratedGain(P.rating)}</b> if every move is right.` : P.mode === "lesson" ? ` Theme: <b>${esc(LESSONS[P.lessonId].title)}</b>.` : "";
-    say(`${side} to move. Find the best move!${extra}`);
+    if (P.blind) {
+      P.shown = { b: P.pos.b.slice(), last: P.last };
+      say(`${side} to move. <b>Hands off:</b> the pieces will NOT move while you solve. Play the whole combination in your head &mdash; I'll tell you each reply.`);
+      blindLine(); return;
+    }
+    if (kind === "choose" && P.ex.dec) {
+      P.busy = true;
+      const cands = shuffle([P.moves[1]].concat(P.ex.dec)), cols = ["g", "b", "y"], names = { g: "Green", b: "Blue", y: "Yellow" };
+      P.cands = cands;
+      renderBoard({ arrows: cands.map((m, i) => m.slice(0, 4) + ":" + cols[i]) });
+      say(`${side} to move. Three forcing candidates. <b>Eliminate</b> the two that fail &mdash; find the opponent's best answer to each &mdash; then pick.`);
+      document.getElementById("ctrl").innerHTML = `<div class="choices c3">${cands.map((m, i) => `<button class="btn sec cand-${cols[i]}" data-ci="${i}">${names[cols[i]]}</button>`).join("")}</div>`;
+      document.querySelectorAll("[data-ci]").forEach(b => b.onclick = () => pickCandidate(+b.dataset.ci));
+      return;
+    }
+    const extraTxt = P.mode === "rated" ? ` Worth <b>+${ratedGain(P.rating)}</b> if every move is right.` : P.mode === "lesson" ? ` Theme: <b>${esc(LESSONS[P.lessonId].title)}</b>.` : "";
+    say(`${side} to move. Find the best move!${extraTxt}`);
   }, 700);
 }
-function playAuto() { const m = P.moves[P.ply]; P.pos = applyUci(P.pos, m); P.last = [sqIdx(m.slice(0, 2)), sqIdx(m.slice(2, 4))]; P.ply++; renderBoard(); }
+/* Elimination: pick the right candidate first, then play the combination */
+function pickCandidate(i) {
+  const ok = P.cands[i] === P.moves[1], cols = ["g", "b", "y"];
+  if (!ok) P.failed = true;
+  document.querySelectorAll("[data-ci]").forEach((b, j) => { b.disabled = true; if (P.cands[j] === P.moves[1]) b.classList.add("right"); else if (j === i) b.classList.add("wrong"); });
+  say(ok ? "Right candidate! Now play it on the board and finish the combination." :
+    `That one fails. The working candidate is the <b>${["green", "blue", "yellow"][P.cands.indexOf(P.moves[1])]}</b> arrow &mdash; play it and finish the line.`, ok ? "happy" : "sad");
+  renderBoard({ arrows: [P.moves[1].slice(0, 4) + ":" + cols[P.cands.indexOf(P.moves[1])]] });
+  setTimeout(() => { if (!P.finished) { P.busy = false; puzzleCtrl(); } }, 400);
+}
+/* moves so far, for blind solving */
+function blindLine() {
+  const el = document.getElementById("bline"); if (!el) return;
+  const san = P.ex.san || [];
+  el.innerHTML = P.blind && !P.finished ? `<span class="muted">Played so far (pieces don't move):</span> <b class="mono">${esc(san.slice(0, P.ply).join(" "))}</b>` : "";
+}
+/* Calculation questions: "scan" (count checks / captures) and "line" (play a line in your head, count material) */
+function calcQuestion() {
+  const ex = P.ex, side = P.color === "w" ? "White" : "Black";
+  $view.innerHTML = teacher("") + `<div class="row muted"><span>Problem ${P.idx + 1}/${P.set.length}</span><span>Puzzle rating ${P.rating}</span></div>` + BOARD_HTML +
+    `<div class="dots">${P.set.map((_, i) => `<i class="${P.results[i] === true ? "ok" : P.results[i] === false ? "bad" : ""} ${i === P.idx ? "cur" : ""}"></i>`).join("")}</div>
+    <div id="qline" class="qline"></div><div id="ctrl"></div>`;
+  playAuto(); P.busy = true;
+  let q, choices, answer;
+  if (P.kind === "scan") {
+    const n = ex.ans.length;
+    q = `${side} to move. Count <b>every ${ex.q === "checks" ? "check" : "capture"}</b> ${side} can make right now.`;
+    choices = ["0", "1", "2", "3", "4", "5", "6"]; answer = String(n);
+  } else {
+    const val = d => d === "mate" ? "Checkmate" : "+" + d;
+    q = `${side} to move. <b>Don't touch anything.</b> Play this line in your head, then count: how much material has ${side} won at the end?`;
+    document.getElementById("qline").innerHTML = `<b class="mono">${esc(ex.san.slice(1).join(" "))}</b>`;
+    answer = val(ex.diff);
+    const pool = [1, 2, 3, 4, 5, 6, 8, 9].map(val).concat(["Checkmate"]).filter(x => x !== answer);
+    const near = pool.sort((a, b) => Math.abs((parseInt(a) || 12) - (parseInt(answer) || 12)) - Math.abs((parseInt(b) || 12) - (parseInt(answer) || 12)));
+    choices = shuffle([answer].concat(near.slice(0, 3)));
+  }
+  say(q);
+  document.getElementById("ctrl").innerHTML = `<div class="choices ${choices.length > 4 ? "c3" : ""}">${choices.map(c => `<button class="btn sec" data-c="${c}">${c}</button>`).join("")}</div>
+    <p class="muted" style="text-align:center">Material: pawn 1 &middot; knight / bishop 3 &middot; rook 5 &middot; queen 9</p>`;
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => calcAnswer(b.dataset.c === answer, b, answer));
+}
+function calcAnswer(ok, btn, answer) {
+  if (P.finished) return; P.finished = true; P.results[P.idx] = ok; S.attempts++; if (ok) S.solved++; save();
+  document.querySelectorAll("[data-c]").forEach(b => { b.disabled = true; if (b.dataset.c === answer) b.classList.add("right"); });
+  if (!ok) btn.classList.add("wrong");
+  document.querySelectorAll(".dots i")[P.idx].className = ok ? "ok" : "bad";
+  const next = () => {
+    const nb = document.createElement("button"); nb.className = "btn go"; nb.textContent = P.idx + 1 < P.set.length ? "Next problem" : "See results";
+    nb.onclick = () => { P.idx++; if (P.idx < P.set.length) startPuzzle(); else results(); };
+    document.getElementById("ctrl").appendChild(nb);
+  };
+  if (P.kind === "scan") {
+    const col = P.ex.q === "checks" ? "r" : "b";
+    drawBoard(P.pos, { flip: P.color === "b", last: P.last, arrows: P.ex.ans.map(m => m.slice(0, 4) + ":" + col) });
+    say((ok ? `${pick(PRAISE)} ` : "") + `There ${answer === "1" ? "is" : "are"} <b>${answer}</b> ${P.ex.q === "checks" ? "check" : "capture"}${answer === "1" ? "" : "s"} &mdash; all shown with arrows.${ok ? "" : " Go piece by piece next time, so nothing is missed."}`, ok ? "happy" : "sad");
+    return next();
+  }
+  say((ok ? pick(PRAISE) + " " : `Not quite &mdash; the answer is <b>${answer}</b>. `) + "Watch the line on the board now:", ok ? "happy" : "sad");
+  const step = () => {
+    if (!P.finished || P.ply >= P.moves.length) { say(ok ? `Correct: <b>${answer}</b>. Calculated to the end and counted!` : `The result: <b>${answer}</b>. Stop only at a quiet position, then count.`, ok ? "happy" : "sad"); return next(); }
+    const m = P.moves[P.ply]; drawBoard(P.pos, { flip: P.color === "b", last: P.last, arrows: [m.slice(0, 4) + ":b"] });
+    setTimeout(() => { playAuto(); setTimeout(step, 450); }, 600);
+  };
+  setTimeout(step, 600);
+}
+function playAuto() { const m = P.moves[P.ply]; P.pos = applyUci(P.pos, m); P.last = [sqIdx(m.slice(0, 2)), sqIdx(m.slice(2, 4))]; P.ply++; if (P.kind === "scan" || P.kind === "line") drawBoard(P.pos, { flip: P.color === "b", last: P.last }); else renderBoard(); }
 function renderPuzzle() {
   const head = P.mode === "rated"
     ? `<div class="rhead"><div><div class="muted">Puzzle rating</div><b class="rnum" id="rnum">${S.prating}</b></div>
@@ -431,8 +536,8 @@ function renderPuzzle() {
     : `<div class="row muted"><span>Problem ${P.idx + 1}/${P.set.length}</span><span>Puzzle rating ${P.rating}</span></div>`;
   $view.innerHTML = teacher("") + head + BOARD_HTML +
   (P.mode === "rated" ? "" : `<div class="dots">${P.set.map((_, i) => `<i class="${P.results[i] === true ? "ok" : P.results[i] === false ? "bad" : ""} ${i === P.idx ? "cur" : ""}"></i>`).join("")}</div>`) +
-  `<div style="text-align:center" id="ctrl"><button class="btn small sec" id="hintB">Hint</button><button class="btn small sec" id="solB">Show solution</button></div>`;
-  document.getElementById("hintB").onclick = hint; document.getElementById("solB").onclick = showSolution;
+  `<div class="bline" id="bline"></div><div style="text-align:center" id="ctrl"></div>`;
+  puzzleCtrl();
   renderBoard();
   const pz = P; DRAG = { st: pz, redraw: renderBoard, onMove: tryMove, ok: () => P === pz && !pz.busy && !pz.finished };
   document.getElementById("board").onclick = e => {
@@ -440,7 +545,13 @@ function renderPuzzle() {
     boardTap(+sq.dataset.i, P, renderBoard, tryMove);
   };
 }
+function puzzleCtrl() {
+  document.getElementById("ctrl").innerHTML = `<button class="btn small sec" id="hintB">Hint</button><button class="btn small sec" id="solB">Show solution</button>`;
+  document.getElementById("hintB").onclick = hint; document.getElementById("solB").onclick = showSolution;
+}
 function renderBoard(extra) {
+  if (P.blind && P.shown && !P.finished && !P.reveal) // blind: show the frozen start position, no move dots
+    return drawBoard({ b: P.shown.b }, Object.assign({ flip: P.color === "b", last: P.shown.last, sel: P.sel }, extra || {}));
   drawBoard(P.pos, Object.assign({ flip: P.color === "b", last: P.last, sel: P.sel, targets: P.sel != null ? targets(P.pos, P.sel) : [] }, extra || {}));
 }
 function tryMove(uci) {
@@ -448,6 +559,13 @@ function tryMove(uci) {
   if (uci === exp) {
     P.pos = applyUci(P.pos, uci); P.last = [sqIdx(uci.slice(0, 2)), sqIdx(uci.slice(2, 4))]; P.ply++; renderBoard();
     if (P.ply >= P.moves.length) return finish(!P.failed);
+    if (P.blind) {
+      const san = P.ex.san || [];
+      playAuto(); blindLine();
+      if (P.ply >= P.moves.length) return finish(!P.failed);
+      say(`&#10003; <b>${esc(san[P.ply - 2] || "")}</b>. Opponent replies <b>${esc(san[P.ply - 1] || "")}</b>. Update the picture in your head &mdash; your move.`, "happy");
+      return;
+    }
     say("Good! Keep going &mdash; there's more.", "happy"); P.busy = true;
     setTimeout(() => { playAuto(); P.busy = false; if (P.ply >= P.moves.length) finish(!P.failed); else say("Correct! Now find the next move.", "happy"); }, 600);
   } else {
@@ -462,7 +580,7 @@ function hint() {
   renderBoard({ hint: sqIdx(from) }); say(`Hint: move the piece on <b>${from}</b>.${P.mode === "rated" ? " (Hint used: 0 points.)" : ""}`);
 }
 function showSolution() {
-  if (P.busy || P.finished) return; P.failed = true; P.busy = true; say("Let me show you. Watch closely...", "sad");
+  if (P.busy || P.finished) return; P.failed = true; P.busy = true; P.reveal = true; say("Let me show you. Watch closely...", "sad");
   const step = () => {
     if (P.ply >= P.moves.length) { P.busy = false; return finish(false); }
     const m = P.moves[P.ply]; renderBoard({ arrows: [m.slice(0, 4) + ":b"] });
@@ -472,6 +590,7 @@ function showSolution() {
 }
 function finish(ok) {
   P.finished = true; P.results[P.idx] = ok;
+  if (P.blind) { renderBoard(); blindLine(); }
   const perfect = ok && !P.hinted;
   const inMissed = S.missed.indexOf(P.id);
   if (!perfect) { if (inMissed < 0) S.missed.push(P.id); }
@@ -503,13 +622,17 @@ function results() {
   const tab = review ? null : tabOf(LESSONS[P.lessonId]);
   if (!review) { S.done[P.lessonId] = Math.max(S.done[P.lessonId] || 0, sc); save(); }
   const pass = sc >= 7;
-  const nx = review ? null : nextInTab(tab, tab === "middle");
+  const r = roadState();
+  const nx = review ? null : nextInTab(tab);
+  const nk = !review && !nx && r.cur ? r.cur.k : null; // tab finished: continue on the path
   const msg = review ? `Review round done: <b>${sc}/${n}</b>. Repetition makes patterns automatic!` :
-    pass ? `<b>${sc}/${n}</b> &mdash; lesson passed! Missed problems went to your Review deck.` : `<b>${sc}/${n}</b>. You need 7 to pass. Re-read the notes and try 10 new problems!`;
+    pass ? `<b>${sc}/${n}</b> &mdash; lesson passed! The next lesson is now open. Missed problems went to your Review deck.` : `<b>${sc}/${n}</b>. You need 7 to pass. Re-read the notes and try 10 new problems!`;
   $view.innerHTML = teacher(msg, pass || review ? "happy" : "sad") + `<div class="big">${sc}/${n}</div>
   ${review ? `<button class="btn" onclick="go('#/review?'+Date.now())">Another review round</button>` :
     `<button class="btn ${pass ? "sec" : ""}" onclick="go('#/practice/${P.lessonId}?'+Date.now())">Try 10 more</button>`}
-  ${nx ? `<button class="btn ${pass ? "go" : "sec"}" onclick="go('#/lesson/${nx.id}')">Next lesson: ${esc(nx.title)}</button>` : ""}
+  ${nx && nx.id !== P.lessonId ? `<button class="btn ${pass ? "go" : "sec"}" onclick="go('#/lesson/${nx.id}')">Next lesson: ${esc(nx.title)}</button>` : ""}
+  ${nk ? `<button class="btn ${pass ? "go" : "sec"}" onclick="go('${itemHref(nk)}')">Next on your path: ${esc(itemName(nk))}</button>` : ""}
+  ${!review && !pass ? `<p class="muted" style="text-align:center">${LOCK} The next lesson opens when you score 7/10 here.</p>` : ""}
   <button class="btn sec" onclick="go('#/${tab || "puzzles"}')">${tab ? "Lesson map" : "Puzzles"}</button>`;
 }
 
@@ -521,8 +644,8 @@ function route() {
   if (!S.rating && a !== "rating") return ratingScreen(true);
   const R = {
     puzzles: ratedScreen, openings: () => repList("open"), counter: () => repList("counter"),
-    middle: () => lessonMap("middle"), endgame: () => lessonMap("endgame"), mind: mindHome,
-    rating: () => ratingScreen(false), roadmap, menu, books,
+    middle: () => lessonMap("middle"), endgame: () => lessonMap("endgame"), calc: () => lessonMap("calc"), mind: mindHome,
+    rating: () => ratingScreen(false), roadmap, menu, books, path: pathScreen,
     lesson: () => lessonScreen(b), practice: () => practice(b, false), review: () => practice(null, true),
     op: () => opScreen(b), learn: () => learnScreen(b, +c), quiz: () => quizScreen(b, c),
     mlevel: () => mindLevel(+b), mwork: mindWorkout
