@@ -27,7 +27,8 @@ REP = [
   ("Fried Liver trap (5...Nxd5?)",
    "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 d5 5.exd5 Nxd5? {A very common club mistake!} 6.Nxf7! {The Fried Liver sacrifice.} "
    "Kxf7 7.Qf3+ {Check, and the d5 knight is attacked.} Ke6 {The king must defend its knight.} 8.Nc3 {Pile up on the pinned knight.} "
-   "Nb4 9.a3 Nxc2+ 10.Kd1 Nxa1 11.Nxd5 {Forget the rook &mdash; Black's king is stuck in the centre and White's attack is crushing.}"),
+   "Nb4 {Black attacks c2.} 9.O-O! {Engine's choice: forget c2, bring the rook. Not 9.a3? Nxc2+ when Black is fine.} c6 10.d4! {Open the centre at the king.} "
+   "Qf6 11.Qe2 Ke7 12.Ne4 {A piece down for two pawns, but Black's king is stranded: White is better (engine +0.5 to +0.9).}"),
   ("Hungarian (3...Be7)",
    "1.e4 e5 2.Nf3 Nc6 3.Bc4 Be7 {The Hungarian: solid but passive.} 4.d4 {Against a passive move, grab the centre at once!} "
    "d6 5.d5 {Gain space and kick the knight.} Nb8 6.Bd3 {Clear the way for c4.} Nf6 7.c4 {Clamp the centre.} O-O 8.Nc3 {A big space advantage for White.}"),
@@ -308,12 +309,13 @@ REP = [
 # ---------------------------------------------------------------- Counter-openings (Black)
 {"id": "anti_london", "group": "counter", "side": "b", "name": "Beating the London",
  "who": "The ...c5 + ...Qb6 recipe used by Carlsen, Nakamura, Firouzja",
- "intro": "The London (d4 + Bf4 + e3 + c3) is a system: White plays the same moves every game. Your antidote: <b>...c5!</b> early to hit d4, and <b>...Qb6</b> because the f4 bishop left b2 undefended. Later trade the London bishop with <b>...Bd6</b>.",
+ "intro": "The London (d4 + Bf4 + e3 + c3) is a system: White plays the same moves every game. Your antidote: <b>...c5!</b> early to hit d4, and <b>...Qb6</b> because the f4 bishop left b2 undefended. Later trade the London bishop with <b>...Nh5</b> or <b>...Bd6</b> &mdash; but only when d6 is defended!",
  "lines": [
   ("Main antidote: ...c5 & ...Qb6",
    "1.d4 d5 2.Bf4 c5! {Hit the centre right away &mdash; the London hates this.} 3.e3 Nc6 4.Nf3 Nf6 5.c3 "
-   "Qb6! {Attack b2: the bishop left the queenside.} 6.Qb3 c4! {Gain space and kick the queen.} 7.Qc2 Bg4 {Develop with a pin.} "
-   "8.Nbd2 e6 9.Be2 Bd6 {Offer to trade White's best piece, the London bishop.}"),
+   "Qb6! {Attack b2: the bishop left the queenside.} 6.Qb3 c4! {Gain space and kick the queen.} 7.Qc2 Bf5! {Kick the queen again (98% of masters). If 8.Qxf5?? Qxb2 wins the rook on a1.} "
+   "8.Qc1 {The queen is back home: Black has won two tempi.} e6 9.Nbd2 Be7 {Solid. Not ...Bd6? &mdash; the c6-knight blocks our queen, so Bxd6 would win a piece.} "
+   "10.Be2 O-O {Next ...Nh5 to trade the London bishop, or ...b5-b4 on the queenside. Black scores 61% here.}"),
   ("White plays Nbd2",
    "1.d4 d5 2.Bf4 c5 3.e3 Nc6 4.Nf3 Nf6 5.Nbd2 cxd4! {Open the c-file.} 6.exd4 Bf5 "
    "{Copy White: our bishop also gets out before ...e6.} 7.c3 e6 8.Bb5 Bd6 {Trade the f4 bishop.} 9.Bxd6 Qxd6 10.O-O O-O "
@@ -346,8 +348,8 @@ REP = [
    "{A pawn down, but Black is faster and attacks. Engines call it fully fine.}"),
   ("Evans Gambit declined",
    "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 {The Evans Gambit: a pawn for a fast centre.} Bb6 {Decline it calmly.} 5.a4 a6 "
-   "6.Nc3 Nf6 7.Nd5 Nxd5 8.exd5 Nd4 {Jump into the hole on d4.} 9.Nxd4 Bxd4 10.c3 Ba7 11.d4 exd4 12.cxd4 O-O "
-   "{White's centre is loose and our bishop on a7 hits d4.}"),
+   "6.Nc3 Nf6 7.Nd5 Nxd5 8.exd5 Nd4 {Jump into the hole on d4.} 9.Nxd4 Bxd4 10.c3? {A natural move &mdash; and a mistake.} Bxf2+! {f2 is defended only by the king.} "
+   "11.Kxf2 Qh4+ {Fork: check and an attack on the c4 bishop.} 12.Ke3 Qxc4 {Black is a clean pawn up and White's king is exposed (engine &minus;1.8).}"),
   ("4.d3 and a cheeky Ng5",
    "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.d3 Nf6 5.Ng5 {Attacking f7 again!} O-O {Castle &mdash; don't panic.} 6.Nxf7? {Greedy.} "
    "Rxf7 7.Bxf7+ Kxf7 {Two pieces for a rook and pawn: great for Black in the middlegame.}"),
