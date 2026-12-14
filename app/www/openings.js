@@ -21,11 +21,11 @@ function repList(group) {
       <div class="muted">${esc(o.who)}</div>
       <div class="bar"><i style="width:${(100 * m / n) | 0}%"></i></div><div class="muted">${m}/${n} lines mastered${st === "done" ? " &#10003; passed" : ""}</div></div>`;
   };
-  const TIER = ["", "Openings I: your first repertoire", "Openings II: the most played GM openings", "Openings III: a complete 1.e4 / ...e6-d5 repertoire"];
+  const TIER = ["", "Openings I: your first repertoire", "Openings II: the most played GM openings", "Openings III: a complete 1.e4 / ...e6-d5 repertoire", "Gambits: attack from move one"];
   const ps = r.item["L:opening"] || "open";
   $view.innerHTML = open
-    ? teacher("Learn a line, then the quiz repeats it until you play it <b>perfectly 3 times in a row</b>. An opening is passed when every line has 3 stars &mdash; then the next one opens. The GM openings were chosen from <b>1.1 million master games</b> (Lichess masters database, 2015&ndash;2026).") +
-      [1, 2, 3].map(t => `<h3 class="sec-h">${esc(TIER[t])}</h3>` +
+    ? teacher("Learn a line, then the quiz repeats it until you play it <b>perfectly 3 times in a row</b>. An opening is passed when every line has 3 stars &mdash; then the next one opens. The GM openings were chosen from <b>1.1 million master games</b> (Lichess masters database, 2015&ndash;2026). The <b>gambits</b> were kept only if they hold up in master games.") +
+      [1, 2, 3, 4].map(t => `<h3 class="sec-h">${esc(TIER[t])}</h3>` +
         (t === 1 ? `<div class="card click" onclick="go('#/lesson/opening')"><div class="row"><h2>Opening principles &amp; traps</h2><span class="badge ${ps === "done" ? "done" : "cur"}">${ps === "done" ? "Passed" : "Start here"}</span></div><div class="muted">Centre, development, king safety + 10 problems</div></div>` : "") +
         ops.filter(o => (o.tier || 1) === t).map(card).join("")).join("")
     : teacher("Club players love the <b>London System</b> and the <b>Italian Game</b>. Here is how strong players neutralise them as Black. Quiz each line until it is automatic &mdash; finish one to open the next.") +

@@ -169,6 +169,142 @@ REP = [
   ("King's Indian Attack",
    "1.Nf3 d5 2.g3 Nf6 3.Bg2 e6 4.O-O Be7 5.d3 O-O 6.Nbd2 c5 {Space on the queenside.} 7.e4 Nc6 8.Re1 {White will push e5 and attack the king; we answer with ...b5-b4 on the other wing.}"),
  ]},
+# ---------------------------------------------------------------- Gambits: White
+{"id": "evans", "group": "open", "side": "w", "tier": 4, "name": "Evans Gambit",
+ "who": "Kasparov's surprise weapon; Nigel Short, Nakamura. 49.5% for White in 1,767 master games",
+ "intro": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 <b>4.b4!?</b> A pawn for time: after ...Bxb4 c3 and d4 White gets a big centre and open lines against f7 and the black king. Only a 1-point drop from the quiet Italian in master games &mdash; and much harder to defend for a club player.",
+ "lines": [
+  ("Main line 5...Ba5 6.d4 d6",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 {The Evans Gambit: give a pawn to build a centre with tempo.} Bxb4 {Accepted in 86% of master games.} "
+   "5.c3 {Hit the bishop and prepare d4.} Ba5 {The main retreat: the bishop keeps pinning c3.} 6.d4 {Now the centre opens.} d6 "
+   "{Hold e5 (54%).} 7.Qb3 {93% of masters: the queen joins the bishop against f7.} Qd7 {Defends f7.} 8.dxe5 {Open the d-file.} "
+   "Bb6 {Next: Nbd2-c4 or a4-a5 &mdash; White's pieces are faster.}"),
+  ("6...exd4 7.O-O",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bxb4 5.c3 Ba5 6.d4 exd4 {Take a second pawn.} 7.O-O {Castle first: the attack needs the rook.} "
+   "Nge7 {The safest defence.} 8.cxd4 d5 {Black gives a pawn back to finish development.} 9.exd5 Nxd5 "
+   "{Open files and diagonals: Ba3, Qb3 and Re1 come next.}"),
+  ("5...Be7 6.d4 Na5",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bxb4 5.c3 Be7 {The solid retreat (29%).} 6.d4 Na5 {Black hunts the bishop (89%).} "
+   "7.Be2 {Keep the bishop.} exd4 8.Qxd4 {Centralise: the queen hits g7 and a7.} Nf6 9.e5 Nc6 10.Qh4 {The queen swings to the kingside.} "
+   "Nd5 11.Qg3 {Pressure on g7: Black can't castle easily.}"),
+  ("Declined 4...Bb6 5.a4",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bb6 {Declined: Black keeps the bishop.} 5.a4 {Gain space and threaten a5, trapping the bishop.} "
+   "a6 {Give the bishop air.} 6.Nc3 {Develop: White has extra queenside space for free.} Nf6 7.Nd5 {Jump in and trade the defender of e5.}"),
+  ("Trap: 7...dxc3?! 8.Qb3",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bxb4 5.c3 Ba5 6.d4 exd4 7.O-O dxc3?! {Greedy: a third pawn.} 8.Qb3 {f7 is the target.} "
+   "Qf6 {The only defence of f7.} 9.e5 {Kick the queen. After ...Qg6 10.Nxc3 White is three pawns down &mdash; but every piece is out, and Ba3, Rad1 and Nd5 follow.}"),
+ ]},
+{"id": "twoknights", "group": "open", "side": "w", "tier": 4, "name": "Two Knights: 4.d4 Attack",
+ "who": "The open, attacking way vs 3...Nf6 (Modern Attack). 1,797 master games",
+ "intro": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 <b>4.d4!</b> Instead of the slow 4.d3, open the centre at once: <b>4...exd4 5.e5</b> kicks the knight and White's pieces fly out. Black must find ...d5 to survive.",
+ "lines": [
+  ("5.e5 d5 6.Bb5 Ne4",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 {Open the centre while Black's king is in the middle.} exd4 {99% of masters take.} 5.e5 {Kick the knight!} "
+   "d5 {The best reply (77%): hit the bishop.} 6.Bb5 {Pin the c6-knight.} Ne4 7.Nxd4 {Win the pawn back.} Bd7 8.Bxc6 bxc6 "
+   "9.O-O {Next f3 to chase the e4-knight and f4-f5 with a kingside attack.}"),
+  ("7...Bc5",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 exd4 5.e5 d5 6.Bb5 Ne4 7.Nxd4 Bc5 {Black hits the d4-knight.} 8.Be3 {Defend and develop.} "
+   "Bd7 9.Bxc6 bxc6 10.O-O {Then f3 and f4: the e5 pawn cramps Black's kingside.}"),
+  ("5...Ng4 6.O-O",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 exd4 5.e5 Ng4 {The knight jumps forward.} 6.O-O {Castle and keep the attack.} d6 7.exd6 Bxd6 "
+   "8.Re1+ {Check on the open e-file.} Kf8 {The usual reply: Black's king gives up castling. White is ahead in development: h3, Bb3 and Nbd2-e4 bring every piece to the attack.}"),
+  ("5...Ne4 6.Qe2",
+   "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d4 exd4 5.e5 Ne4 6.Qe2 {Pin the knight on the e-file.} Nc5 7.O-O {Develop with threats: Rd1 and Nxd4.} "
+   "Be7 8.Rd1 {Win the d4-pawn back with a lead in development.}"),
+ ]},
+{"id": "frattack", "group": "open", "side": "w", "tier": 4, "name": "French: Qg4 & Alekhine-Chatard",
+ "who": "The sharpest anti-French: 7.Qg4 scores 59.5%, 6.h4 58.5% for White",
+ "intro": "1.e4 e6 2.d4 d5 <b>3.Nc3</b>. Against the Winawer (3...Bb4) White grabs space with e5 and sends the queen to <b>g4</b> at Black's king. Against 3...Nf6 the <b>Alekhine-Chatard gambit 6.h4!</b> offers a pawn to open the h-file.",
+ "lines": [
+  ("Winawer 7.Qg4 Qc7 8.Qxg7",
+   "1.e4 e6 2.d4 d5 3.Nc3 {The most aggressive move.} Bb4 {The Winawer.} 4.e5 c5 5.a3 {Ask the bishop.} Bxc3+ 6.bxc3 Ne7 "
+   "7.Qg4 {Attack g7 at once (63%).} Qc7 {Counter-attack on c3.} 8.Qxg7 Rg8 9.Qxh7 cxd4 10.Ne2 {Defend c3.} Nbc6 11.f4 "
+   "{The h-pawn is passed and Black's king has no shelter.}"),
+  ("Winawer 7...O-O 8.Bd3 Nbc6",
+   "1.e4 e6 2.d4 d5 3.Nc3 Bb4 4.e5 c5 5.a3 Bxc3+ 6.bxc3 Ne7 7.Qg4 O-O {Castle into it.} 8.Bd3 {Aim at h7.} Nbc6 9.Qh5 {67% of masters: "
+   "Bxh7+ is threatened.} Ng6 10.Nf3 {Next h4-h5 to drive away the defender.}"),
+  ("Winawer 7...O-O 8.Bd3 f5",
+   "1.e4 e6 2.d4 d5 3.Nc3 Bb4 4.e5 c5 5.a3 Bxc3+ 6.bxc3 Ne7 7.Qg4 O-O 8.Bd3 f5 {Block the bishop.} 9.exf6 {Take en passant.} Rxf6 "
+   "10.Bg5 {Hit the rook with tempo: White's bishops are monsters.}"),
+  ("Alekhine-Chatard 6.h4 Bxg5",
+   "1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.h4 {The Alekhine-Chatard gambit.} Bxg5 {Accept.} 7.hxg5 Qxg5 "
+   "8.Nh3 {The knight joins with tempo on the queen; the h-file is open for the rook.} Qe7 9.Nf4 {Eyes e6, h5 and d5. White has a strong initiative.}"),
+  ("Alekhine-Chatard 6...a6 7.Qg4",
+   "1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.h4 a6 {Declining with ...c5 ideas.} 7.Qg4 {White scores 70% here: g7 is hit and the king can't castle short.}"),
+  ("Alekhine-Chatard 6...c5 7.Bxe7",
+   "1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.h4 c5 {Counter-attack in the centre.} 7.Bxe7 {Trade first: the black king must recapture.} "
+   "Kxe7 {Now the king is stuck in the centre.} 8.f4 {Support e5; next Nf3, Qd2 and dxc5.}"),
+  ("4...dxe4 5.Nxe4",
+   "1.e4 e6 2.d4 d5 3.Nc3 Nf6 4.Bg5 dxe4 {The Burn variation.} 5.Nxe4 Be7 6.Bxf6 Bxf6 7.Nf3 {Develop fast: Qd2 and O-O-O, then the kingside pawn storm.}"),
+  ("Rubinstein 3...dxe4",
+   "1.e4 e6 2.d4 d5 3.Nc3 dxe4 {The Rubinstein: solid but passive.} 4.Nxe4 Nd7 5.Nf3 Ngf6 6.Nxf6+ Nxf6 7.Bd3 {White scores 60%: "
+   "bishop to the b1-h7 diagonal, then Qe2, Bg5 and O-O-O.}"),
+ ]},
+{"id": "fantasy", "group": "open", "side": "w", "tier": 4, "name": "Caro-Kann: Fantasy 3.f3",
+ "who": "Aggressive and gambit-like: 53.7% for White in 2,642 master games",
+ "intro": "1.e4 c6 2.d4 d5 <b>3.f3!?</b> White keeps the big centre at any price. If Black takes on e4, White recaptures with the f-pawn and opens the <b>f-file</b> for an attack; the critical gambit line 5...exd4 6.Bc4! scores 74% for White.",
+ "lines": [
+  ("3...dxe4 4.fxe4 e5 5.Nf3 Bg4",
+   "1.e4 c6 2.d4 d5 3.f3 {The Fantasy: support e4 with a pawn.} dxe4 4.fxe4 {Open the f-file!} e5 {Black strikes back.} 5.Nf3 "
+   "Bg4 {Pin the knight (62%).} 6.Bc4 {Develop with an eye on f7.} Nd7 7.c3 {Support d4; next O-O and the f-file attack.}"),
+  ("5...exd4 6.Bc4!",
+   "1.e4 c6 2.d4 d5 3.f3 dxe4 4.fxe4 e5 5.Nf3 exd4 {Grab the pawn?} 6.Bc4! {74% for White: f7 is the target and castling opens the f-file.}"),
+  ("3...e6 4.Nc3 Bb4",
+   "1.e4 c6 2.d4 d5 3.f3 e6 {The main answer (47%).} 4.Nc3 Bb4 {Pressure on e4.} 5.Bd2 {Unpin and keep the centre.}"),
+  ("3...g6 4.Nc3 Bg7 5.Be3",
+   "1.e4 c6 2.d4 d5 3.f3 g6 {Black attacks d4 with the bishop.} 4.Nc3 Bg7 5.Be3 {Protect d4. Next Qd2, O-O-O and h4-h5: a pawn storm.}"),
+  ("3...Qb6 4.Nc3 dxe4",
+   "1.e4 c6 2.d4 d5 3.f3 Qb6 {Hits d4 and b2.} 4.Nc3 {Develop and defend nothing: b2 is a gambit pawn.} dxe4 5.fxe4 e5 "
+   "6.Nf3 {White's pieces come out with tempo.}"),
+ ]},
+# ---------------------------------------------------------------- Gambits: Black
+{"id": "marshall", "group": "open", "side": "b", "tier": 4, "name": "Marshall Attack (vs Ruy Lopez)",
+ "who": "Black's most famous gambit: Aronian, Adams, Caruana. Black scores 49% (better than the Najdorf)",
+ "intro": "After 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.c3 <b>8...d5!</b> Black gives the e5 pawn and gets a direct attack on White's castled king: ...Bd6, ...Qh4-h3, ...Bg4 and the rooks to the e-file.",
+ "lines": [
+  ("Main line 15.Be3 Bg4",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O {Castle first: we invite 8.c3.} 8.c3 d5! "
+   "{The Marshall gambit.} 9.exd5 Nxd5 10.Nxe5 Nxe5 11.Rxe5 c6 {Support the knight; the c8-bishop is free.} 12.d4 Bd6 "
+   "{Hit the rook and aim at h2.} 13.Re1 Qh4 {Straight at the king.} 14.g3 Qh3 {The queen sits next to White's king.} "
+   "15.Be3 Bg4 {With tempo on the queen.} 16.Qd3 Rae8 {Every piece attacks. Next ...Re6-h6 or ...f5-f4.}"),
+  ("15.Re4 g5",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.c3 d5 9.exd5 Nxd5 10.Nxe5 Nxe5 11.Rxe5 c6 12.d4 Bd6 "
+   "13.Re1 Qh4 14.g3 Qh3 15.Re4 {Planning Rh4 to swap queens.} g5! {Stop Rh4: attack with pawns too.}"),
+  ("12.d3 Bd6 13.Re1 Bf5",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.c3 d5 9.exd5 Nxd5 10.Nxe5 Nxe5 11.Rxe5 c6 "
+   "12.d3 {The modern way: d3 instead of d4.} Bd6 13.Re1 Bf5 {Develop with an eye on d3. Next ...Qh4 and ...Rae8.}"),
+  ("Anti-Marshall 8.h3 Bb7 9.d3 d5",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.h3 {White avoids the gambit.} Bb7 9.d3 d5 "
+   "{Strike anyway! The Marshall spirit: open the centre (44%).} 10.exd5 Nxd5 {Active pieces for Black.}"),
+  ("Anti-Marshall 8.a4 b4",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.a4 b4 {Gain space instead of allowing axb5.} "
+   "9.d3 d6 10.a5 {Fix the queenside; Black plays ...Be6 and ...Rb8.}"),
+  ("Exchange 4.Bxc6",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 {The Exchange Variation.} dxc6 {Open lines for both bishops.} 5.O-O f6 {Protect e5.} "
+   "6.d4 exd4 7.Nxd4 c5 {Chase the knight.} 8.Nb3 Qxd1 9.Rxd1 {The bishop pair gives Black easy play.}"),
+  ("6.d3 b5 7.Bb3 d6",
+   "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.d3 {A quiet Ruy (no Re1).} b5 7.Bb3 d6 {Solid. ...O-O, ...Na5 and ...c5 follow.}"),
+ ]},
+{"id": "benko", "group": "open", "side": "b", "tier": 4, "name": "Benko Gambit",
+ "who": "Black's most played gambit vs 1.d4 (17,000 master games). Black scores 43% &mdash; the same as the solid QGD",
+ "intro": "1.d4 Nf6 2.c4 c5 3.d5 <b>3...b5!</b> Give a queenside pawn for <b>long-term pressure</b>: the a- and b-files open, the bishop on g7 bites along the long diagonal, and Black's rooks and queen attack a2 and b2 for the rest of the game.",
+ "lines": [
+  ("Accepted: 7.e4 Bxf1 8.Kxf1",
+   "1.d4 Nf6 2.c4 c5 3.d5 b5 {The Benko Gambit.} 4.cxb5 a6 {Offer a second pawn to open the files.} 5.bxa6 g6 {Develop first (66%).} "
+   "6.Nc3 Bxa6 7.e4 Bxf1 {Trade the bishop: White's king loses castling.} 8.Kxf1 d6 9.g3 Bg7 10.Kg2 O-O 11.Nf3 Nbd7 "
+   "{Plan: ...Qa5, ...Rfb8, ...Ne8-c7-b5. Pressure on a2 and b2.}"),
+  ("Accepted: 7.Nf3 d6 8.g3",
+   "1.d4 Nf6 2.c4 c5 3.d5 b5 4.cxb5 a6 5.bxa6 g6 6.Nc3 Bxa6 7.Nf3 d6 8.g3 Bg7 9.Bg2 Nbd7 10.O-O O-O "
+   "{Same plan: ...Qa5, ...Rfb8 and the rooks on the open files.}"),
+  ("5.b6 d6 6.Nc3",
+   "1.d4 Nf6 2.c4 c5 3.d5 b5 4.cxb5 a6 5.b6 {Return the pawn to keep the files closed.} d6 6.Nc3 Nbd7 {Win b6 back with ...Nxb6 later; easy development.}"),
+  ("5.e3 g6 6.Nc3",
+   "1.d4 Nf6 2.c4 c5 3.d5 b5 4.cxb5 a6 5.e3 {Keep the extra pawn quietly.} g6 6.Nc3 Bg7 {Then ...O-O and ...axb5: the files open anyway.}"),
+  ("4.Nf3 g6",
+   "1.d4 Nf6 2.c4 c5 3.d5 b5 4.Nf3 {Declined: White keeps developing.} g6 {Our setup is the same.} 5.cxb5 a6 {The gambit again.}"),
+  ("2.Nf3 c5 3.d5 b5",
+   "1.d4 Nf6 2.Nf3 c5 {Same idea without c4.} 3.d5 b5 {A Benko-style queenside expansion (37%).}"),
+ ]},
 # ---------------------------------------------------------------- Counter-openings (Black)
 {"id": "anti_london", "group": "counter", "side": "b", "name": "Beating the London",
  "who": "The ...c5 + ...Qb6 recipe used by Carlsen, Nakamura, Firouzja",
