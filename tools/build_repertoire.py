@@ -363,7 +363,8 @@ REP = [
    "4.Qf3 Nf6 {Block again &mdash; and develop.} 5.Ne2 Bg7 6.Nbc3 d6 7.d3 O-O {Black is already better developed.}"),
   ("Punishing 5.g4?",
    "1.e4 e5 2.Qh5 Nc6 3.Bc4 g6 4.Qf3 Nf6 5.g4? {White dreams of g5.} Nd4! {Hits the queen and c2.} 6.Qd1 d5! "
-   "{Open lines while White is undeveloped.} 7.Bxd5 Nxd5 8.exd5 Bxg4 {With tempo on the queen &mdash; Black's pieces flood out.}"),
+   "{Open lines while White is undeveloped.} 7.Bxd5 Nxd5 8.exd5 Qxd5! {Two threats: ...Qxh1 and ...Nxc2+ forking king and rook.} 9.f3 {Saves the rook.} "
+   "Bxg4! {The pawn is pinned: 10.fxg4?? Qxh1.} 10.Nc3 Qc6 {Black is two pawns up with a huge attack (engine &minus;8).}"),
  ]},
 ]
 
